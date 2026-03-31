@@ -71,7 +71,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private fun openDetail(result: SearchResult) {
         val intent = Intent(this, DetailActivity::class.java).apply {
-            putExtra(EXTRA_RESULT, result.id)
+            putExtra(DetailActivity.EXTRA_ID, result.id)
             putExtra(DetailActivity.EXTRA_TITLE, result.title)
             putExtra(DetailActivity.EXTRA_AUTHORS, result.authors)
             putExtra(DetailActivity.EXTRA_ABSTRACT, result.abstractText)

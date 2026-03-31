@@ -30,6 +30,11 @@
             android:exported="false"
             android:parentActivityName=".SearchResultsActivity" />
 
+        <activity
+            android:name=".SavedItemsActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
     </application>
 
 </manifest>
