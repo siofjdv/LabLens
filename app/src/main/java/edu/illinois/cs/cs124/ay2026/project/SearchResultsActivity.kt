@@ -8,13 +8,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.textfield.TextInputEditText
 import edu.illinois.cs.cs124.ay2026.project.api.SearchManager
 import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 import okhttp3.OkHttpClient
 import java.util.concurrent.Executors
 
-/** Displays ranked search results from all active sources. */
+/** Displays ranked search results from all active sources, with source and date filters. */
 class SearchResultsActivity : AppCompatActivity() {
 
     companion object {
@@ -27,6 +30,9 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
+
+    private var allResults: List<SearchResult> = emptyList()
+    private var currentFilter = SearchFilter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,7 +51,91 @@ class SearchResultsActivity : AppCompatActivity() {
             it.setDisplayHomeAsUpEnabled(true)
         }
 
+        setupFilterChips()
         runSearch(query)
+    }
+
+    private fun setupFilterChips() {
+        val chipArxiv = findViewById<Chip>(R.id.chip_arxiv)
+        val chipPubmed = findViewById<Chip>(R.id.chip_pubmed)
+        val chipMaterials = findViewById<Chip>(R.id.chip_materials)
+        val chipDate = findViewById<Chip>(R.id.chip_date)
+
+        val sourceChipMap = mapOf(
+            chipArxiv to SearchResult.Source.ARXIV,
+            chipPubmed to SearchResult.Source.PUBMED,
+            chipMaterials to SearchResult.Source.MATERIALS_PROJECT
+        )
+
+        sourceChipMap.forEach { (chip, source) ->
+            chip.setOnCheckedChangeListener { _, _ ->
+                val activeSources = sourceChipMap
+                    .filter { (c, _) -> c.isChecked }
+                    .map { (_, s) -> s }
+                    .toSet()
+                currentFilter = currentFilter.copy(sources = activeSources)
+                applyFilter()
+            }
+        }
+
+        chipDate.setOnClickListener { showDateRangeDialog() }
+    }
+
+    private fun showDateRangeDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_date_filter, null)
+        val fromInput = dialogView.findViewById<TextInputEditText>(R.id.year_from_input)
+        val toInput = dialogView.findViewById<TextInputEditText>(R.id.year_to_input)
+
+        currentFilter.yearFrom?.let { fromInput.setText(it.toString()) }
+        currentFilter.yearTo?.let { toInput.setText(it.toString()) }
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.filter_by_year)
+            .setView(dialogView)
+            .setPositiveButton(R.string.filter_apply) { _, _ ->
+                val yearFrom = fromInput.text?.toString()?.trim()?.toIntOrNull()
+                val yearTo = toInput.text?.toString()?.trim()?.toIntOrNull()
+                currentFilter = currentFilter.copy(yearFrom = yearFrom, yearTo = yearTo)
+                updateDateChip()
+                applyFilter()
+            }
+            .setNeutralButton(R.string.filter_clear) { _, _ ->
+                currentFilter = currentFilter.copy(yearFrom = null, yearTo = null)
+                updateDateChip()
+                applyFilter()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun updateDateChip() {
+        val chip = findViewById<Chip>(R.id.chip_date)
+        val yearFrom = currentFilter.yearFrom
+        val yearTo = currentFilter.yearTo
+        chip.text = when {
+            yearFrom != null && yearTo != null -> "$yearFrom–$yearTo"
+            yearFrom != null -> "From $yearFrom"
+            yearTo != null -> "Until $yearTo"
+            else -> getString(R.string.filter_any_date)
+        }
+        chip.isChecked = yearFrom != null || yearTo != null
+    }
+
+    private fun applyFilter() {
+        val filtered = currentFilter.apply(allResults)
+        if (filtered.isEmpty() && allResults.isNotEmpty()) {
+            emptyState.text = getString(R.string.results_empty_filtered)
+            emptyState.isVisible = true
+            recyclerView.isVisible = false
+        } else if (filtered.isEmpty()) {
+            emptyState.text = getString(R.string.results_empty)
+            emptyState.isVisible = true
+            recyclerView.isVisible = false
+        } else {
+            emptyState.isVisible = false
+            recyclerView.isVisible = true
+            recyclerView.adapter = SearchResultsAdapter(filtered) { openDetail(it) }
+        }
     }
 
     private fun runSearch(query: String) {
@@ -54,13 +144,8 @@ class SearchResultsActivity : AppCompatActivity() {
             val searchResults = searchManager.search(query)
             runOnUiThread {
                 hideLoading()
-                if (searchResults.results.isEmpty()) {
-                    emptyState.isVisible = true
-                } else {
-                    recyclerView.adapter = SearchResultsAdapter(searchResults.results) { result ->
-                        openDetail(result)
-                    }
-                }
+                allResults = searchResults.results
+                applyFilter()
                 if (searchResults.hasErrors()) {
                     val msg = "Some sources failed: ${searchResults.errors.joinToString(", ")}"
                     Snackbar.make(recyclerView, msg, Snackbar.LENGTH_LONG).show()
