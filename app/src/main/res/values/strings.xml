@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LabLens</string>
+    <string name="search_hint">Search papers, compounds, materials…</string>
+    <string name="search_button">Search</string>
+    <string name="results_empty">No results found. Try a different query.</string>
+    <string name="loading">Searching…</string>
+    <string name="error_network">Search failed. Check your connection and try again.</string>
+    <string name="source_filter_all">All Sources</string>
+    <string name="open_in_browser">Open in browser</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+</resources>
