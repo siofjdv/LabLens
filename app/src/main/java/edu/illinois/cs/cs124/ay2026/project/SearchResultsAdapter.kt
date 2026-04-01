@@ -8,13 +8,21 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 
-/** Displays a list of SearchResult objects in the results RecyclerView. */
+/** Displays a list of SearchResult objects. Supports long-press selection for comparison. */
 class SearchResultsAdapter(
     private val results: List<SearchResult>,
-    private val onResultClick: (SearchResult) -> Unit
+    private val onResultClick: (SearchResult) -> Unit,
+    private val onResultLongClick: (SearchResult) -> Unit = {}
 ) : RecyclerView.Adapter<SearchResultsAdapter.ViewHolder>() {
+
+    var selectedIds: Set<String> = emptySet()
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -23,18 +31,24 @@ class SearchResultsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(results[position], onResultClick)
+        holder.bind(results[position], selectedIds, onResultClick, onResultLongClick)
 
     override fun getItemCount() = results.size
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val card = itemView as MaterialCardView
         private val sourceBadge: TextView = itemView.findViewById(R.id.source_badge)
         private val date: TextView = itemView.findViewById(R.id.result_date)
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
         private val abstractSnippet: TextView = itemView.findViewById(R.id.result_abstract)
 
-        fun bind(result: SearchResult, onClick: (SearchResult) -> Unit) {
+        fun bind(
+            result: SearchResult,
+            selectedIds: Set<String>,
+            onClick: (SearchResult) -> Unit,
+            onLongClick: (SearchResult) -> Unit
+        ) {
             val context = itemView.context
 
             sourceBadge.text = result.sourceLabel
@@ -51,7 +65,12 @@ class SearchResultsAdapter(
             abstractSnippet.text = result.abstractText
             abstractSnippet.isVisible = result.abstractText.isNotEmpty()
 
+            val selected = result.id in selectedIds
+            card.strokeWidth = if (selected) dpToPx(context, 2) else 0
+            card.strokeColor = ContextCompat.getColor(context, R.color.purple_500)
+
             itemView.setOnClickListener { onClick(result) }
+            itemView.setOnLongClickListener { onLongClick(result); true }
         }
 
         private fun badgeColorRes(source: SearchResult.Source) = when (source) {
@@ -59,5 +78,8 @@ class SearchResultsAdapter(
             SearchResult.Source.PUBMED -> R.color.source_pubmed
             SearchResult.Source.MATERIALS_PROJECT -> R.color.source_materials
         }
+
+        private fun dpToPx(context: android.content.Context, dp: Int) =
+            (dp * context.resources.displayMetrics.density).toInt()
     }
 }

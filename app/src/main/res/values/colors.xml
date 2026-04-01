@@ -10,4 +10,6 @@
     <color name="source_arxiv">#FF1565C0</color>
     <color name="source_pubmed">#FF2E7D32</color>
     <color name="source_materials">#FFE65100</color>
+    <color name="compare_row_shaded">#FFF3F3F3</color>
+    <color name="compare_row_normal">#FFFFFFFF</color>
 </resources>

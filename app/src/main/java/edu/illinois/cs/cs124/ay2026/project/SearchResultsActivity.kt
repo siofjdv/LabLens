@@ -2,16 +2,20 @@ package edu.illinois.cs.cs124.ay2026.project
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
+import com.google.gson.Gson
 import edu.illinois.cs.cs124.ay2026.project.api.SearchManager
 import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 import okhttp3.OkHttpClient
@@ -27,12 +31,17 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var emptyState: TextView
     private lateinit var recyclerView: RecyclerView
+    private lateinit var compareBar: LinearLayout
+    private lateinit var selectionCountText: TextView
+    private lateinit var btnCompare: MaterialButton
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
 
     private var allResults: List<SearchResult> = emptyList()
     private var currentFilter = SearchFilter()
+    private var selectedIds: Set<String> = emptySet()
+    private var currentAdapter: SearchResultsAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,6 +50,9 @@ class SearchResultsActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progress_bar)
         emptyState = findViewById(R.id.empty_state)
         recyclerView = findViewById(R.id.results_recycler)
+        compareBar = findViewById(R.id.compare_bar)
+        selectionCountText = findViewById(R.id.selection_count_text)
+        btnCompare = findViewById(R.id.btn_compare)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
@@ -50,6 +62,11 @@ class SearchResultsActivity : AppCompatActivity() {
             it.title = query
             it.setDisplayHomeAsUpEnabled(true)
         }
+
+        findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener {
+            clearSelection()
+        }
+        btnCompare.setOnClickListener { openCompare() }
 
         setupFilterChips()
         runSearch(query)
@@ -134,8 +151,45 @@ class SearchResultsActivity : AppCompatActivity() {
         } else {
             emptyState.isVisible = false
             recyclerView.isVisible = true
-            recyclerView.adapter = SearchResultsAdapter(filtered) { openDetail(it) }
+            val adapter = SearchResultsAdapter(filtered, ::openDetail, ::onLongPress)
+            adapter.selectedIds = selectedIds
+            currentAdapter = adapter
+            recyclerView.adapter = adapter
         }
+    }
+
+    private fun onLongPress(result: SearchResult) {
+        selectedIds = if (result.id in selectedIds) {
+            selectedIds - result.id
+        } else {
+            selectedIds + result.id
+        }
+        currentAdapter?.selectedIds = selectedIds
+        updateCompareBar()
+    }
+
+    private fun updateCompareBar() {
+        val count = selectedIds.size
+        if (count == 0) {
+            compareBar.visibility = View.GONE
+        } else {
+            compareBar.visibility = View.VISIBLE
+            selectionCountText.text = getString(R.string.compare_selected, count)
+            btnCompare.isEnabled = count >= 2
+        }
+    }
+
+    private fun clearSelection() {
+        selectedIds = emptySet()
+        currentAdapter?.selectedIds = selectedIds
+        updateCompareBar()
+    }
+
+    private fun openCompare() {
+        val selected = allResults.filter { it.id in selectedIds }
+        val intent = Intent(this, CompareActivity::class.java)
+            .putExtra(CompareActivity.EXTRA_RESULTS_JSON, Gson().toJson(selected))
+        startActivity(intent)
     }
 
     private fun runSearch(query: String) {

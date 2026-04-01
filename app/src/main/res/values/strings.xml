@@ -19,4 +19,14 @@
     <string name="filter_apply">Apply</string>
     <string name="filter_clear">Clear</string>
     <string name="results_empty_filtered">No results match the active filters.</string>
+    <string name="compare_action">Compare</string>
+    <string name="compare_clear">Clear</string>
+    <string name="compare_selected">%d selected</string>
+    <string name="compare_title">Compare (%d)</string>
+    <string name="compare_field_source">Source</string>
+    <string name="compare_field_date">Date</string>
+    <string name="compare_field_authors">Authors</string>
+    <string name="compare_field_title">Title</string>
+    <string name="compare_field_abstract">Abstract</string>
+    <string name="compare_none">—</string>
 </resources>
