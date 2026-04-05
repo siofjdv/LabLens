@@ -19,7 +19,11 @@
     <!-- Skeleton loading placeholders -->
     <color name="skeleton_base">#FFDDE3EE</color>
 
+    <!-- Card border — 10% opacity primary blue -->
+    <color name="card_stroke">#1A1565C0</color>
+
     <!-- Compare table -->
     <color name="compare_row_shaded">#FFF3F3F3</color>
     <color name="compare_row_normal">#FFFFFFFF</color>
+    <color name="compare_divider">#FFD0D8E4</color>
 </resources>

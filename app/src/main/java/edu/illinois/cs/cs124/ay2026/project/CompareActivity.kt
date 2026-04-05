@@ -2,6 +2,7 @@ package edu.illinois.cs.cs124.ay2026.project
 
 import android.graphics.Typeface
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.Gravity
 import android.widget.TableLayout
 import android.widget.TableRow
@@ -90,8 +91,7 @@ class CompareActivity : AppCompatActivity() {
             text = label
             textSize = if (isHeader) 12f else 13f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(ContextCompat.getColor(this@CompareActivity,
-                android.R.color.darker_gray))
+            setTextColor(resolveThemeColor(android.R.attr.textColorSecondary))
             setPadding(dpToPx(16), dpToPx(12), dpToPx(16), dpToPx(12))
             gravity = Gravity.TOP
             layoutParams = TableRow.LayoutParams(dpToPx(80), TableRow.LayoutParams.WRAP_CONTENT)
@@ -105,7 +105,7 @@ class CompareActivity : AppCompatActivity() {
                 textSize = if (isHeader) 13f else 14f
                 if (isHeader) setTypeface(null, Typeface.BOLD)
                 val textColor = valueColors?.getOrNull(i)
-                    ?: ContextCompat.getColor(this@CompareActivity, android.R.color.black)
+                    ?: resolveThemeColor(android.R.attr.textColorPrimary)
                 setTextColor(textColor)
                 setPadding(dpToPx(12), dpToPx(12), dpToPx(12), dpToPx(12))
                 gravity = Gravity.TOP
@@ -118,12 +118,18 @@ class CompareActivity : AppCompatActivity() {
 
         // Divider
         val divider = android.view.View(this).apply {
-            setBackgroundColor(ContextCompat.getColor(this@CompareActivity,
-                android.R.color.darker_gray))
+            setBackgroundColor(ContextCompat.getColor(this@CompareActivity, R.color.compare_divider))
             layoutParams = TableLayout.LayoutParams(
                 TableLayout.LayoutParams.MATCH_PARENT, 1)
         }
         table.addView(divider)
+    }
+
+    /** Resolves a theme attribute (e.g. android.R.attr.textColorPrimary) to its colour value. */
+    private fun resolveThemeColor(attr: Int): Int {
+        val tv = TypedValue()
+        theme.resolveAttribute(attr, tv, true)
+        return tv.data
     }
 
     private fun badgeColor(source: SearchResult.Source) = ContextCompat.getColor(
