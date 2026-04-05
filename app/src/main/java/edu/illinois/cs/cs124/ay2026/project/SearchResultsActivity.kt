@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -56,12 +57,14 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var emptyState: TextView
     private lateinit var recyclerView: RecyclerView
+    private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var compareBar: LinearLayout
     private lateinit var selectionCountText: TextView
     private lateinit var btnCompare: MaterialButton
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
+    private lateinit var query: String
 
     private var allResults: List<SearchResult> = emptyList()
     private var currentFilter = SearchFilter()
@@ -76,6 +79,7 @@ class SearchResultsActivity : AppCompatActivity() {
         progressBar = findViewById(R.id.progress_bar)
         emptyState = findViewById(R.id.empty_state)
         recyclerView = findViewById(R.id.results_recycler)
+        swipeRefresh = findViewById(R.id.swipe_refresh)
         compareBar = findViewById(R.id.compare_bar)
         selectionCountText = findViewById(R.id.selection_count_text)
         btnCompare = findViewById(R.id.btn_compare)
@@ -83,7 +87,12 @@ class SearchResultsActivity : AppCompatActivity() {
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
 
-        val query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
+        query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
+        swipeRefresh.setOnRefreshListener {
+            allResults = emptyList()
+            runSearch(query)
+        }
+
         supportActionBar?.let {
             it.title = query
             it.setDisplayHomeAsUpEnabled(true)
@@ -293,6 +302,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private fun hideLoading() {
         progressBar.isVisible = false
+        swipeRefresh.isRefreshing = false
         recyclerView.isVisible = true
     }
 

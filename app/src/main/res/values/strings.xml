@@ -13,6 +13,8 @@
     <string name="saved">Saved ✓</string>
     <string name="saved_items_title">Saved Items</string>
     <string name="saved_empty">No saved items yet. Save results from the detail view.</string>
+    <string name="saved_empty_title">No saved items yet</string>
+    <string name="saved_empty_subtitle">Save papers from the detail screen\nto find them here later</string>
     <string name="filter_any_date">Any date</string>
     <string name="filter_by_year">Filter by year</string>
     <string name="filter_year_from">From year (e.g. 2020)</string>

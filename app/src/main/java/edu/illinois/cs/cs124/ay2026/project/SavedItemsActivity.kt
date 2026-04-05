@@ -2,7 +2,7 @@ package edu.illinois.cs.cs124.ay2026.project
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.TextView
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -26,13 +26,13 @@ class SavedItemsActivity : AppCompatActivity() {
         }
 
         val recyclerView = findViewById<RecyclerView>(R.id.saved_recycler)
-        val emptyState = findViewById<TextView>(R.id.saved_empty_state)
+        val emptyState = findViewById<View>(R.id.saved_empty_state)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         loadSavedItems(recyclerView, emptyState)
     }
 
-    private fun loadSavedItems(recyclerView: RecyclerView, emptyState: TextView) {
+    private fun loadSavedItems(recyclerView: RecyclerView, emptyState: View) {
         val dao = AppDatabase.getInstance(this).savedItemDao()
         executor.execute {
             val items = dao.getAll()
@@ -66,7 +66,7 @@ class SavedItemsActivity : AppCompatActivity() {
         super.onResume()
         // Refresh the list in case the user unsaved an item from DetailActivity
         val recyclerView = findViewById<RecyclerView>(R.id.saved_recycler)
-        val emptyState = findViewById<TextView>(R.id.saved_empty_state)
+        val emptyState = findViewById<View>(R.id.saved_empty_state)
         recyclerView.adapter = null
         emptyState.isVisible = false
         recyclerView.isVisible = true
