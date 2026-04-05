@@ -18,4 +18,7 @@ interface SavedItemDao {
 
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)
+
+    @Query("DELETE FROM saved_items")
+    fun deleteAll()
 }

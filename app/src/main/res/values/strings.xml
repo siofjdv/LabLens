@@ -34,6 +34,10 @@
     <string name="compare_none">—</string>
 
     <string name="history_clear">Clear history</string>
+    <string name="clear_all_saved">Clear all saved items</string>
+    <string name="clear_all_confirm_title">Clear all saved items?</string>
+    <string name="clear_all_confirm_message">This will permanently remove all your saved items. This cannot be undone.</string>
+    <string name="clear_all_confirm_button">Clear all</string>
     <string name="results_count">%d results</string>
     <string name="results_count_filtered">%1$d of %2$d results</string>
     <string name="sort_label">Sort</string>
