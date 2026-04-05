@@ -8,6 +8,7 @@
     <string name="error_network">Search failed. Check your connection and try again.</string>
     <string name="source_filter_all">All Sources</string>
     <string name="open_in_browser">Open in browser</string>
+    <string name="share">Share</string>
     <string name="save">Save</string>
     <string name="saved">Saved ✓</string>
     <string name="saved_items_title">Saved Items</string>

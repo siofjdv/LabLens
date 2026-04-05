@@ -73,6 +73,20 @@ class DetailActivity : AppCompatActivity() {
             }
         }
 
+        val shareButton = findViewById<MaterialButton>(R.id.share_button)
+        if (url.isEmpty()) {
+            shareButton.isVisible = false
+        } else {
+            shareButton.setOnClickListener {
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, title)
+                    putExtra(Intent.EXTRA_TEXT, "$title\n$url")
+                }
+                startActivity(Intent.createChooser(shareIntent, title))
+            }
+        }
+
         val saveButton = findViewById<MaterialButton>(R.id.save_button)
         val dao = AppDatabase.getInstance(this).savedItemDao()
 
