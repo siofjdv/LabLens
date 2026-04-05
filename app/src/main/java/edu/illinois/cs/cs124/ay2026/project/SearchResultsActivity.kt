@@ -21,6 +21,31 @@ import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 import okhttp3.OkHttpClient
 import java.util.concurrent.Executors
 
+enum class SortOrder {
+    RELEVANCE,
+    DATE_NEWEST,
+    BY_SOURCE;
+
+    fun apply(results: List<SearchResult>): List<SearchResult> = when (this) {
+        RELEVANCE -> results
+        DATE_NEWEST -> results.sortedWith(
+            compareByDescending { dateKey(it.publicationDate) }
+        )
+        BY_SOURCE -> results.sortedBy { it.source.ordinal }
+    }
+
+    companion object {
+        /**
+         * Converts a publication date string to a sort key.
+         * Both "2024-01-15" (arXiv) and "2024 Jan" (PubMed) start with the year,
+         * so descending lexicographic order puts newest results first.
+         * Empty strings (Materials Project) sort last.
+         */
+        private fun dateKey(date: String): String =
+            date.ifEmpty { "0000" }
+    }
+}
+
 /** Displays ranked search results from all active sources, with source and date filters. */
 class SearchResultsActivity : AppCompatActivity() {
 
@@ -40,6 +65,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private var allResults: List<SearchResult> = emptyList()
     private var currentFilter = SearchFilter()
+    private var currentSort = SortOrder.RELEVANCE
     private var selectedIds: Set<String> = emptySet()
     private var currentAdapter: SearchResultsAdapter? = null
 
@@ -111,6 +137,29 @@ class SearchResultsActivity : AppCompatActivity() {
         }
 
         chipDate.setOnClickListener { showDateRangeDialog() }
+
+        val chipSort = findViewById<Chip>(R.id.chip_sort)
+        chipSort.setOnClickListener { showSortDialog(chipSort) }
+    }
+
+    private fun showSortDialog(chipSort: Chip) {
+        val options = arrayOf(
+            getString(R.string.sort_relevance),
+            getString(R.string.sort_date_newest),
+            getString(R.string.sort_by_source)
+        )
+        val currentIndex = currentSort.ordinal
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.sort_label)
+            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
+                currentSort = SortOrder.entries[which]
+                chipSort.text = options[which]
+                applyFilter()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showDateRangeDialog() {
@@ -154,7 +203,7 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun applyFilter() {
-        val filtered = currentFilter.apply(allResults)
+        val filtered = currentSort.apply(currentFilter.apply(allResults))
         if (filtered.isEmpty() && allResults.isNotEmpty()) {
             emptyState.text = getString(R.string.results_empty_filtered)
             emptyState.isVisible = true

@@ -53,6 +53,16 @@
                 android:text="@string/filter_any_date"
                 android:checkable="false" />
 
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chip_sort"
+                style="@style/Widget.MaterialComponents.Chip.Action"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/sort_relevance"
+                app:chipIcon="@android:drawable/ic_menu_sort_by_size"
+                app:chipIconVisible="true"
+                app:chipIconSize="18dp" />
+
         </com.google.android.material.chip.ChipGroup>
 
     </HorizontalScrollView>

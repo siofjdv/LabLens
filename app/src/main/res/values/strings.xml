@@ -31,6 +31,10 @@
     <string name="compare_none">—</string>
 
     <string name="history_clear">Clear history</string>
+    <string name="sort_label">Sort</string>
+    <string name="sort_relevance">Relevance</string>
+    <string name="sort_date_newest">Newest first</string>
+    <string name="sort_by_source">By source</string>
     <string name="settings_title">Settings</string>
     <string name="settings_sources_header">Sources</string>
     <string name="settings_sources_hint">Disabled sources are excluded from search results by default. You can still toggle them per-search using the filter chips.</string>
