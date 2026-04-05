@@ -30,6 +30,7 @@
     <string name="compare_field_abstract">Abstract</string>
     <string name="compare_none">—</string>
 
+    <string name="history_clear">Clear history</string>
     <string name="settings_title">Settings</string>
     <string name="settings_sources_header">Sources</string>
     <string name="settings_sources_hint">Disabled sources are excluded from search results by default. You can still toggle them per-search using the filter chips.</string>

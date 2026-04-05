@@ -27,10 +27,31 @@ class AppPreferences(context: Context) {
         if (materialsEnabled) add(SearchResult.Source.MATERIALS_PROJECT)
     }
 
+    /**
+     * Most-recent-first list of past queries, capped at [MAX_HISTORY] entries.
+     * Stored as a newline-delimited string so order is preserved.
+     */
+    var searchHistory: List<String>
+        get() {
+            val raw = prefs.getString(KEY_HISTORY, "") ?: ""
+            return if (raw.isEmpty()) emptyList() else raw.split("\n")
+        }
+        private set(value) {
+            prefs.edit().putString(KEY_HISTORY, value.joinToString("\n")).apply()
+        }
+
+    /** Adds [query] to the top of the history, removing any duplicate and capping at 10. */
+    fun addToHistory(query: String) {
+        val updated = (listOf(query) + searchHistory.filter { it != query }).take(MAX_HISTORY)
+        searchHistory = updated
+    }
+
     companion object {
         private const val PREFS_NAME = "lablens_prefs"
         private const val KEY_ARXIV = "source_arxiv"
         private const val KEY_PUBMED = "source_pubmed"
         private const val KEY_MATERIALS = "source_materials"
+        private const val KEY_HISTORY = "search_history"
+        private const val MAX_HISTORY = 10
     }
 }

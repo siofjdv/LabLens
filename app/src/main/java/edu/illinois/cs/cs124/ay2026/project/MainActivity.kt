@@ -6,9 +6,10 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.ArrayAdapter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
 /** Home screen — contains the search bar and launches SearchResultsActivity. */
 class MainActivity : AppCompatActivity() {
@@ -17,23 +18,55 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_QUERY = "query"
     }
 
+    private lateinit var searchInput: MaterialAutoCompleteTextView
+    private lateinit var prefs: AppPreferences
+    private lateinit var suggestionAdapter: ArrayAdapter<String>
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val searchInput = findViewById<TextInputEditText>(R.id.search_input)
+        prefs = AppPreferences(this)
+        searchInput = findViewById(R.id.search_input)
         val searchButton = findViewById<MaterialButton>(R.id.search_button)
 
-        searchButton.setOnClickListener { launchSearch(searchInput) }
+        suggestionAdapter = ArrayAdapter(
+            this,
+            R.layout.item_search_suggestion,
+            R.id.suggestion_text,
+            mutableListOf()
+        )
+        searchInput.setAdapter(suggestionAdapter)
+        // Show dropdown as soon as the field is focused, even if it's empty
+        searchInput.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus && suggestionAdapter.count > 0) {
+                searchInput.showDropDown()
+            }
+        }
+        // Tapping a suggestion immediately launches the search
+        searchInput.setOnItemClickListener { _, _, position, _ ->
+            val query = suggestionAdapter.getItem(position) ?: return@setOnItemClickListener
+            searchInput.setText(query)
+            searchInput.setSelection(query.length)
+            launchSearch()
+        }
+
+        searchButton.setOnClickListener { launchSearch() }
 
         searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                launchSearch(searchInput)
+                launchSearch()
                 true
             } else {
                 false
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh suggestions each time we return to this screen
+        refreshSuggestions()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -55,18 +88,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun launchSearch(searchInput: TextInputEditText) {
+    private fun refreshSuggestions() {
+        val history = prefs.searchHistory
+        suggestionAdapter.clear()
+        suggestionAdapter.addAll(history)
+        suggestionAdapter.notifyDataSetChanged()
+    }
+
+    private fun launchSearch() {
         val query = searchInput.text?.toString()?.trim() ?: ""
         if (query.isEmpty()) {
             searchInput.error = "Enter a search query"
             return
         }
 
+        prefs.addToHistory(query)
+
         val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(searchInput.windowToken, 0)
+        searchInput.dismissDropDown()
 
-        val intent = Intent(this, SearchResultsActivity::class.java)
-            .putExtra(EXTRA_QUERY, query)
-        startActivity(intent)
+        startActivity(
+            Intent(this, SearchResultsActivity::class.java)
+                .putExtra(EXTRA_QUERY, query)
+        )
     }
 }
