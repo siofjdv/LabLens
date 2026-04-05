@@ -68,6 +68,14 @@ class SearchResultsActivity : AppCompatActivity() {
         }
         btnCompare.setOnClickListener { openCompare() }
 
+        // Pre-apply the user's default source preferences. If a source is disabled in
+        // settings, it is excluded from results until the user explicitly re-enables it
+        // via the filter chips for this session.
+        val enabledSources = AppPreferences(this).enabledSources()
+        if (enabledSources.size < 3) {
+            currentFilter = SearchFilter(sources = enabledSources)
+        }
+
         setupFilterChips()
         runSearch(query)
     }
@@ -83,6 +91,13 @@ class SearchResultsActivity : AppCompatActivity() {
             chipPubmed to SearchResult.Source.PUBMED,
             chipMaterials to SearchResult.Source.MATERIALS_PROJECT
         )
+
+        // Reflect the initial filter state (set from preferences before this call)
+        sourceChipMap.forEach { (chip, source) ->
+            if (currentFilter.sources.isNotEmpty()) {
+                chip.isChecked = source in currentFilter.sources
+            }
+        }
 
         sourceChipMap.forEach { (chip, source) ->
             chip.setOnCheckedChangeListener { _, _ ->

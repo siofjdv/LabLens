@@ -67,7 +67,7 @@ class SearchResultsAdapter(
 
             val selected = result.id in selectedIds
             card.strokeWidth = if (selected) dpToPx(context, 2) else 0
-            card.strokeColor = ContextCompat.getColor(context, R.color.purple_500)
+            card.strokeColor = ContextCompat.getColor(context, R.color.blue_700)
 
             itemView.setOnClickListener { onClick(result) }
             itemView.setOnLongClickListener { onLongClick(result); true }

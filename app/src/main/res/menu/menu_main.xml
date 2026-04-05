@@ -7,4 +7,9 @@
         android:title="@string/saved_items_title"
         app:showAsAction="ifRoom" />
 
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/settings_title"
+        app:showAsAction="never" />
+
 </menu>

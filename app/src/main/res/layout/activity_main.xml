@@ -4,32 +4,42 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="24dp">
+    android:background="@color/surface"
+    android:paddingHorizontal="28dp">
+
+    <!-- Anchor the title block at 30% down the screen -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideline_top"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.30" />
 
     <TextView
         android:id="@+id/app_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/app_name"
-        android:textSize="32sp"
+        android:textSize="40sp"
         android:textStyle="bold"
+        android:letterSpacing="0.02"
         android:textColor="?attr/colorPrimary"
-        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintTop_toTopOf="@id/guideline_top"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="48dp" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <TextView
         android:id="@+id/app_subtitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Search arXiv · PubMed · Materials Project"
-        android:textSize="14sp"
-        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="13sp"
+        android:letterSpacing="0.04"
+        android:textColor="@color/on_surface_hint"
+        android:layout_marginTop="6dp"
         app:layout_constraintTop_toBottomOf="@id/app_title"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="4dp" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/search_input_layout"
@@ -37,10 +47,16 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:hint="@string/search_hint"
+        android:layout_marginTop="36dp"
+        app:boxCornerRadiusTopStart="14dp"
+        app:boxCornerRadiusTopEnd="14dp"
+        app:boxCornerRadiusBottomStart="14dp"
+        app:boxCornerRadiusBottomEnd="14dp"
+        app:startIconDrawable="@android:drawable/ic_menu_search"
+        app:startIconTint="?attr/colorPrimary"
         app:layout_constraintTop_toBottomOf="@id/app_subtitle"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="40dp">
+        app:layout_constraintEnd_toEndOf="parent">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/search_input"
@@ -58,10 +74,13 @@
         android:layout_height="wrap_content"
         android:text="@string/search_button"
         android:textSize="16sp"
+        android:textAllCaps="false"
+        android:letterSpacing="0.04"
+        android:layout_marginTop="14dp"
+        app:cornerRadius="14dp"
         app:layout_constraintTop_toBottomOf="@id/search_input_layout"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginTop="16dp"
-        android:minHeight="48dp" />
+        android:minHeight="52dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

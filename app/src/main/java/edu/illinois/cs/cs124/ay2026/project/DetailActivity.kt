@@ -105,7 +105,7 @@ class DetailActivity : AppCompatActivity() {
         "arXiv" -> ContextCompat.getColor(this, R.color.source_arxiv)
         "PubMed" -> ContextCompat.getColor(this, R.color.source_pubmed)
         "Materials Project" -> ContextCompat.getColor(this, R.color.source_materials)
-        else -> ContextCompat.getColor(this, R.color.purple_500)
+        else -> ContextCompat.getColor(this, R.color.blue_700)
     }
 
     override fun onSupportNavigateUp(): Boolean {

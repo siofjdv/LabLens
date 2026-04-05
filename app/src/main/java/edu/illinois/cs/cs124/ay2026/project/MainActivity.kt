@@ -42,11 +42,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_saved_items) {
-            startActivity(Intent(this, SavedItemsActivity::class.java))
-            return true
+        return when (item.itemId) {
+            R.id.action_saved_items -> {
+                startActivity(Intent(this, SavedItemsActivity::class.java))
+                true
+            }
+            R.id.action_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
     }
 
     private fun launchSearch(searchInput: TextInputEditText) {

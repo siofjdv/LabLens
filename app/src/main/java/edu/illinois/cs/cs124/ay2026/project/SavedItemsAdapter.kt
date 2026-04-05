@@ -58,7 +58,7 @@ class SavedItemsAdapter(
             "arXiv" -> R.color.source_arxiv
             "PubMed" -> R.color.source_pubmed
             "Materials Project" -> R.color.source_materials
-            else -> R.color.purple_500
+            else -> R.color.blue_700
         }
     }
 }

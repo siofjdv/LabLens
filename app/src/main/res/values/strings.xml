@@ -29,4 +29,14 @@
     <string name="compare_field_title">Title</string>
     <string name="compare_field_abstract">Abstract</string>
     <string name="compare_none">—</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_sources_header">Sources</string>
+    <string name="settings_sources_hint">Disabled sources are excluded from search results by default. You can still toggle them per-search using the filter chips.</string>
+    <string name="settings_source_arxiv">arXiv</string>
+    <string name="settings_source_arxiv_desc">Preprints in physics, math, CS, and more</string>
+    <string name="settings_source_pubmed">PubMed</string>
+    <string name="settings_source_pubmed_desc">Biomedical and life science literature</string>
+    <string name="settings_source_materials">Materials Project</string>
+    <string name="settings_source_materials_desc">Computational materials science data</string>
 </resources>
