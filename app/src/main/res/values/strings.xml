@@ -34,6 +34,8 @@
     <string name="compare_none">—</string>
 
     <string name="history_clear">Clear history</string>
+    <string name="results_count">%d results</string>
+    <string name="results_count_filtered">%1$d of %2$d results</string>
     <string name="sort_label">Sort</string>
     <string name="sort_relevance">Relevance</string>
     <string name="sort_date_newest">Newest first</string>

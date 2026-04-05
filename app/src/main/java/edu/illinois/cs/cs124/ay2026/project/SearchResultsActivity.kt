@@ -3,6 +3,7 @@ package edu.illinois.cs.cs124.ay2026.project
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -56,6 +57,8 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private lateinit var progressBar: ProgressBar
     private lateinit var emptyState: TextView
+    private lateinit var resultsCount: TextView
+    private lateinit var skeletonContainer: LinearLayout
     private lateinit var recyclerView: RecyclerView
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var compareBar: LinearLayout
@@ -78,6 +81,8 @@ class SearchResultsActivity : AppCompatActivity() {
 
         progressBar = findViewById(R.id.progress_bar)
         emptyState = findViewById(R.id.empty_state)
+        resultsCount = findViewById(R.id.results_count)
+        skeletonContainer = findViewById(R.id.skeleton_container)
         recyclerView = findViewById(R.id.results_recycler)
         swipeRefresh = findViewById(R.id.swipe_refresh)
         compareBar = findViewById(R.id.compare_bar)
@@ -90,7 +95,7 @@ class SearchResultsActivity : AppCompatActivity() {
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         swipeRefresh.setOnRefreshListener {
             allResults = emptyList()
-            runSearch(query)
+            runSearch(query, showSkeleton = false)
         }
 
         supportActionBar?.let {
@@ -214,14 +219,22 @@ class SearchResultsActivity : AppCompatActivity() {
     private fun applyFilter() {
         val filtered = currentSort.apply(currentFilter.apply(allResults))
         if (filtered.isEmpty() && allResults.isNotEmpty()) {
+            resultsCount.isVisible = false
             emptyState.text = getString(R.string.results_empty_filtered)
             emptyState.isVisible = true
             recyclerView.isVisible = false
         } else if (filtered.isEmpty()) {
+            resultsCount.isVisible = false
             emptyState.text = getString(R.string.results_empty)
             emptyState.isVisible = true
             recyclerView.isVisible = false
         } else {
+            resultsCount.text = if (filtered.size < allResults.size) {
+                getString(R.string.results_count_filtered, filtered.size, allResults.size)
+            } else {
+                getString(R.string.results_count, filtered.size)
+            }
+            resultsCount.isVisible = true
             emptyState.isVisible = false
             recyclerView.isVisible = true
             val adapter = SearchResultsAdapter(filtered, ::openDetail, ::onLongPress)
@@ -265,8 +278,8 @@ class SearchResultsActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun runSearch(query: String) {
-        showLoading()
+    private fun runSearch(query: String, showSkeleton: Boolean = true) {
+        showLoading(showSkeleton)
         executor.execute {
             val searchResults = searchManager.search(query)
             runOnUiThread {
@@ -294,16 +307,25 @@ class SearchResultsActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun showLoading() {
-        progressBar.isVisible = true
-        recyclerView.isVisible = false
+    private fun showLoading(showSkeleton: Boolean) {
+        progressBar.isVisible = false
         emptyState.isVisible = false
+        resultsCount.isVisible = false
+        if (showSkeleton) {
+            skeletonContainer.startAnimation(
+                AnimationUtils.loadAnimation(this, R.anim.skeleton_pulse)
+            )
+            skeletonContainer.isVisible = true
+            swipeRefresh.isVisible = false
+        }
     }
 
     private fun hideLoading() {
+        skeletonContainer.clearAnimation()
+        skeletonContainer.isVisible = false
         progressBar.isVisible = false
         swipeRefresh.isRefreshing = false
-        recyclerView.isVisible = true
+        swipeRefresh.isVisible = true
     }
 
     override fun onSupportNavigateUp(): Boolean {

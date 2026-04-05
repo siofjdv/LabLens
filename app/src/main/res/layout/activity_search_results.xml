@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Filter bar: source chips + date chip -->
+    <!-- Filter bar: source chips + date chip + sort chip -->
     <HorizontalScrollView
         android:id="@+id/filter_bar"
         android:layout_width="0dp"
@@ -67,6 +67,21 @@
 
     </HorizontalScrollView>
 
+    <!-- Results count label — shown after results load, hidden during loading -->
+    <TextView
+        android:id="@+id/results_count"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="4dp"
+        android:textSize="12sp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <ProgressBar
         android:id="@+id/progress_bar"
         android:layout_width="wrap_content"
@@ -92,11 +107,32 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Skeleton loading placeholder — 5 cards pulsing during initial fetch -->
+    <LinearLayout
+        android:id="@+id/skeleton_container"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:clipChildren="true"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/results_count"
+        app:layout_constraintBottom_toTopOf="@id/compare_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <include layout="@layout/item_skeleton" />
+        <include layout="@layout/item_skeleton" />
+        <include layout="@layout/item_skeleton" />
+        <include layout="@layout/item_skeleton" />
+        <include layout="@layout/item_skeleton" />
+
+    </LinearLayout>
+
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe_refresh"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintTop_toBottomOf="@id/results_count"
         app:layout_constraintBottom_toTopOf="@id/compare_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
