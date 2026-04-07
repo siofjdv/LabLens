@@ -69,6 +69,25 @@ class SearchResultsAdapter(
             card.strokeWidth = if (selected) dpToPx(context, 2) else 0
             card.strokeColor = ContextCompat.getColor(context, R.color.blue_700)
 
+            // Build a combined content description so TalkBack reads the card as one unit
+            card.contentDescription = buildString {
+                append(result.title)
+                append(". ")
+                append(result.sourceLabel)
+                if (result.publicationDate.isNotEmpty()) {
+                    append(", ")
+                    append(result.publicationDate)
+                }
+                if (result.authors.isNotEmpty()) {
+                    append(". ")
+                    append(result.authors)
+                }
+                if (selected) {
+                    append(". ")
+                    append(context.getString(R.string.cd_result_selected))
+                }
+            }
+
             itemView.setOnClickListener { onClick(result) }
             itemView.setOnLongClickListener { onLongClick(result); true }
         }

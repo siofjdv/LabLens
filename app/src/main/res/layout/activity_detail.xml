@@ -20,6 +20,7 @@
             android:textColor="@color/white"
             android:textStyle="bold"
             android:background="@drawable/bg_source_badge"
+            android:importantForAccessibility="no"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 

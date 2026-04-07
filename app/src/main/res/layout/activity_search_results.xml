@@ -77,6 +77,7 @@
         android:paddingBottom="4dp"
         android:textSize="12sp"
         android:textColor="?android:attr/textColorSecondary"
+        android:accessibilityLiveRegion="polite"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/filter_bar"
         app:layout_constraintStart_toStartOf="parent"
@@ -136,7 +137,8 @@
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="?android:attr/textColorPrimary"
-            android:gravity="center" />
+            android:gravity="center"
+            android:accessibilityLiveRegion="assertive" />
 
         <TextView
             android:id="@+id/error_message"
@@ -165,6 +167,7 @@
         android:layout_height="0dp"
         android:orientation="vertical"
         android:clipChildren="true"
+        android:importantForAccessibility="noHideDescendants"
         android:visibility="gone"
         app:layout_constraintTop_toBottomOf="@id/results_count"
         app:layout_constraintBottom_toTopOf="@id/compare_bar"

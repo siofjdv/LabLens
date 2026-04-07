@@ -16,7 +16,8 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="16dp"
         android:paddingTop="14dp"
-        android:paddingBottom="16dp">
+        android:paddingBottom="16dp"
+        android:importantForAccessibility="noHideDescendants">
 
         <TextView
             android:id="@+id/source_badge"

@@ -47,6 +47,7 @@
                     android:gravity="center_vertical"
                     android:paddingHorizontal="20dp"
                     android:paddingVertical="16dp"
+                    android:focusable="true"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -76,7 +77,8 @@
                         android:id="@+id/switch_arxiv"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp" />
+                        android:layout_marginStart="16dp"
+                        android:contentDescription="@string/cd_switch_arxiv" />
 
                 </LinearLayout>
 
@@ -96,6 +98,7 @@
                     android:gravity="center_vertical"
                     android:paddingHorizontal="20dp"
                     android:paddingVertical="16dp"
+                    android:focusable="true"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -125,7 +128,8 @@
                         android:id="@+id/switch_pubmed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp" />
+                        android:layout_marginStart="16dp"
+                        android:contentDescription="@string/cd_switch_pubmed" />
 
                 </LinearLayout>
 
@@ -145,6 +149,7 @@
                     android:gravity="center_vertical"
                     android:paddingHorizontal="20dp"
                     android:paddingVertical="16dp"
+                    android:focusable="true"
                     android:background="?attr/selectableItemBackground">
 
                     <LinearLayout
@@ -174,7 +179,8 @@
                         android:id="@+id/switch_materials"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp" />
+                        android:layout_marginStart="16dp"
+                        android:contentDescription="@string/cd_switch_materials" />
 
                 </LinearLayout>
 

@@ -60,4 +60,11 @@
     <string name="error_all_failed_title">Couldn\'t Load Results</string>
     <string name="error_all_failed_message">All sources failed to respond. Check your connection and try again.</string>
     <string name="error_partial_snack">%s unavailable — results may be incomplete</string>
+
+    <!-- Accessibility content descriptions -->
+    <string name="cd_sort">Sort results</string>
+    <string name="cd_switch_arxiv">arXiv</string>
+    <string name="cd_switch_pubmed">PubMed</string>
+    <string name="cd_switch_materials">Materials Project</string>
+    <string name="cd_result_selected">Selected for comparison</string>
 </resources>

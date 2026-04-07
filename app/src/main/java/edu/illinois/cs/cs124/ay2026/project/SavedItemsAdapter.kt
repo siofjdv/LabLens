@@ -51,6 +51,21 @@ class SavedItemsAdapter(
             abstractSnippet.text = item.abstractText
             abstractSnippet.isVisible = item.abstractText.isNotEmpty()
 
+            // Build a combined content description so TalkBack reads the card as one unit
+            itemView.contentDescription = buildString {
+                append(item.title)
+                append(". ")
+                append(item.source)
+                if (item.publicationDate.isNotEmpty()) {
+                    append(", ")
+                    append(item.publicationDate)
+                }
+                if (item.authors.isNotEmpty()) {
+                    append(". ")
+                    append(item.authors)
+                }
+            }
+
             itemView.setOnClickListener { onClick(item) }
         }
 

@@ -110,6 +110,8 @@ class CompareActivity : AppCompatActivity() {
                 setPadding(dpToPx(12), dpToPx(12), dpToPx(12), dpToPx(12))
                 gravity = Gravity.TOP
                 layoutParams = TableRow.LayoutParams(colWidthPx, TableRow.LayoutParams.WRAP_CONTENT)
+                // Give data cells a "Field: Value" description so TalkBack provides context
+                contentDescription = if (label.isNotEmpty()) "$label: $value" else value
             }
             row.addView(cell)
         }
