@@ -42,11 +42,18 @@ public class PubMedApi {
     private List<String> fetchIds(String query) throws IOException {
         String encodedQuery = java.net.URLEncoder.encode(query, "UTF-8");
         String url = String.format(SEARCH_URL, encodedQuery);
+        return parseIds(get(url));
+    }
 
-        String body = get(url);
+    /** Package-private for testing: parses the esearch JSON body into a list of PubMed IDs. */
+    List<String> parseIds(String body) {
         List<String> ids = new ArrayList<>();
         JsonObject root = JsonParser.parseString(body).getAsJsonObject();
-        JsonArray idList = root.getAsJsonObject("esearchresult").getAsJsonArray("idlist");
+        JsonObject esearchResult = root.getAsJsonObject("esearchresult");
+        if (esearchResult == null || !esearchResult.has("idlist")) {
+            return ids;
+        }
+        JsonArray idList = esearchResult.getAsJsonArray("idlist");
         for (JsonElement el : idList) {
             ids.add(el.getAsString());
         }
@@ -56,12 +63,17 @@ public class PubMedApi {
     private List<SearchResult> fetchSummaries(List<String> ids) throws IOException {
         String joinedIds = String.join(",", ids);
         String url = String.format(FETCH_URL, joinedIds);
+        return parseSummaries(get(url), ids);
+    }
 
-        String body = get(url);
+    /** Package-private for testing: parses the esummary JSON body into SearchResult objects. */
+    List<SearchResult> parseSummaries(String body, List<String> ids) {
         List<SearchResult> results = new ArrayList<>();
-
         JsonObject root = JsonParser.parseString(body).getAsJsonObject();
         JsonObject resultMap = root.getAsJsonObject("result");
+        if (resultMap == null) {
+            return results;
+        }
 
         for (String id : ids) {
             if (!resultMap.has(id)) {
@@ -83,14 +95,14 @@ public class PubMedApi {
                 }
             }
 
-            String url2 = "https://pubmed.ncbi.nlm.nih.gov/" + id + "/";
+            String url = "https://pubmed.ncbi.nlm.nih.gov/" + id + "/";
             results.add(new SearchResult(
                     "pubmed_" + id,
                     title,
                     authors.toString(),
                     "",
                     pubDate,
-                    url2,
+                    url,
                     SearchResult.Source.PUBMED));
         }
         return results;

@@ -54,7 +54,7 @@ public class MaterialsProjectApi {
         }
     }
 
-    private List<SearchResult> parseResponse(String json) {
+    List<SearchResult> parseResponse(String json) {
         List<SearchResult> results = new ArrayList<>();
         JsonObject root = JsonParser.parseString(json).getAsJsonObject();
         if (!root.has("data")) {

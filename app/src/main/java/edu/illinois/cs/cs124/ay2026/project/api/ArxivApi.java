@@ -75,7 +75,8 @@ public class ArxivApi {
                                 summary = parser.nextText().trim().replaceAll("\\s+", " ");
                                 break;
                             case "published":
-                                published = parser.nextText().trim().substring(0, 10);
+                                String rawDate = parser.nextText().trim();
+                                published = rawDate.length() >= 10 ? rawDate.substring(0, 10) : rawDate;
                                 break;
                             case "name":
                                 if (authors.length() > 0) {
