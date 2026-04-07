@@ -53,4 +53,11 @@
     <string name="settings_source_pubmed_desc">Biomedical and life science literature</string>
     <string name="settings_source_materials">Materials Project</string>
     <string name="settings_source_materials_desc">Computational materials science data</string>
+
+    <string name="error_retry">Retry</string>
+    <string name="error_offline_title">No Internet Connection</string>
+    <string name="error_offline_message">Check your network and try again.</string>
+    <string name="error_all_failed_title">Couldn\'t Load Results</string>
+    <string name="error_all_failed_message">All sources failed to respond. Check your connection and try again.</string>
+    <string name="error_partial_snack">%s unavailable — results may be incomplete</string>
 </resources>

@@ -1,6 +1,9 @@
 package edu.illinois.cs.cs124.ay2026.project
 
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.view.View
 import android.view.animation.AnimationUtils
@@ -64,6 +67,10 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var compareBar: LinearLayout
     private lateinit var selectionCountText: TextView
     private lateinit var btnCompare: MaterialButton
+    private lateinit var errorState: LinearLayout
+    private lateinit var errorTitle: TextView
+    private lateinit var errorMessage: TextView
+    private lateinit var btnRetry: MaterialButton
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
@@ -88,6 +95,10 @@ class SearchResultsActivity : AppCompatActivity() {
         compareBar = findViewById(R.id.compare_bar)
         selectionCountText = findViewById(R.id.selection_count_text)
         btnCompare = findViewById(R.id.btn_compare)
+        errorState = findViewById(R.id.error_state)
+        errorTitle = findViewById(R.id.error_title)
+        errorMessage = findViewById(R.id.error_message)
+        btnRetry = findViewById(R.id.btn_retry)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
@@ -95,6 +106,7 @@ class SearchResultsActivity : AppCompatActivity() {
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         swipeRefresh.setOnRefreshListener {
             allResults = emptyList()
+            errorState.isVisible = false
             runSearch(query, showSkeleton = false)
         }
 
@@ -103,6 +115,10 @@ class SearchResultsActivity : AppCompatActivity() {
             it.setDisplayHomeAsUpEnabled(true)
         }
 
+        btnRetry.setOnClickListener {
+            errorState.isVisible = false
+            runSearch(query)
+        }
         findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener {
             clearSelection()
         }
@@ -279,19 +295,63 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun runSearch(query: String, showSkeleton: Boolean = true) {
+        if (!isOnline()) {
+            showErrorState(
+                getString(R.string.error_offline_title),
+                getString(R.string.error_offline_message)
+            )
+            swipeRefresh.isRefreshing = false
+            return
+        }
         showLoading(showSkeleton)
         executor.execute {
             val searchResults = searchManager.search(query)
             runOnUiThread {
                 hideLoading()
                 allResults = searchResults.results
-                applyFilter()
-                if (searchResults.hasErrors()) {
-                    val msg = "Some sources failed: ${searchResults.errors.joinToString(", ")}"
-                    Snackbar.make(recyclerView, msg, Snackbar.LENGTH_LONG).show()
+                if (searchResults.results.isEmpty() && searchResults.hasErrors()) {
+                    showErrorState(
+                        getString(R.string.error_all_failed_title),
+                        getString(R.string.error_all_failed_message)
+                    )
+                } else {
+                    applyFilter()
+                    if (searchResults.hasErrors()) {
+                        val failedSources = searchResults.errors.map { friendlySourceName(it) }
+                        val msg = getString(R.string.error_partial_snack, failedSources.joinToString(", "))
+                        Snackbar.make(recyclerView, msg, Snackbar.LENGTH_LONG)
+                            .setAction(R.string.error_retry) { runSearch(query, showSkeleton = false) }
+                            .show()
+                    }
                 }
             }
         }
+    }
+
+    private fun showErrorState(title: String, message: String) {
+        errorTitle.text = title
+        errorMessage.text = message
+        errorState.isVisible = true
+        emptyState.isVisible = false
+        resultsCount.isVisible = false
+        swipeRefresh.isVisible = false
+        skeletonContainer.clearAnimation()
+        skeletonContainer.isVisible = false
+    }
+
+    /** Returns a display name for the source from a raw SearchManager error string like "ARXIV: …". */
+    private fun friendlySourceName(raw: String): String = when {
+        raw.startsWith("ARXIV") -> "arXiv"
+        raw.startsWith("PUBMED") -> "PubMed"
+        raw.startsWith("MATERIALS_PROJECT") -> "Materials Project"
+        else -> "A source"
+    }
+
+    private fun isOnline(): Boolean {
+        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = cm.activeNetwork ?: return false
+        val caps = cm.getNetworkCapabilities(network) ?: return false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun openDetail(result: SearchResult) {
@@ -310,6 +370,7 @@ class SearchResultsActivity : AppCompatActivity() {
     private fun showLoading(showSkeleton: Boolean) {
         progressBar.isVisible = false
         emptyState.isVisible = false
+        errorState.isVisible = false
         resultsCount.isVisible = false
         if (showSkeleton) {
             skeletonContainer.startAnimation(
