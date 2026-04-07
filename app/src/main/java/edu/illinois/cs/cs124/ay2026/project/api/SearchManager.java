@@ -30,6 +30,13 @@ public class SearchManager {
         materialsProjectApi = new MaterialsProjectApi(httpClient, materialsProjectApiKey);
     }
 
+    /** Package-private constructor for testing: accepts pre-built API instances. */
+    SearchManager(ArxivApi arxivApi, PubMedApi pubMedApi, MaterialsProjectApi materialsProjectApi) {
+        this.arxivApi = arxivApi;
+        this.pubMedApi = pubMedApi;
+        this.materialsProjectApi = materialsProjectApi;
+    }
+
     /**
      * Searches all enabled sources in parallel. Blocks until all complete.
      * Sources that fail are skipped gracefully — their errors are collected and returned.
