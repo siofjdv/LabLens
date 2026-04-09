@@ -2,4 +2,12 @@
 plugins {
     id 'com.android.application' version '8.7.0' apply false
     id 'org.jetbrains.kotlin.android' version '2.0.21' apply false
+    id 'io.gitlab.arturbosch.detekt' version '1.23.7'
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(files("detekt.yml"))
+    source.setFrom("app/src/main/java", "app/src/test/java")
+    parallel = true
 }

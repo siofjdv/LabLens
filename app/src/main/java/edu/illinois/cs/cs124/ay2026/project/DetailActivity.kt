@@ -64,6 +64,19 @@ class DetailActivity : AppCompatActivity() {
         abstractView.text = abstractText
         abstractView.isVisible = abstractText.isNotEmpty()
 
+        setupButtons(id, title, authors, abstractText, date, source, url)
+    }
+
+    @Suppress("LongParameterList")
+    private fun setupButtons(
+        id: String,
+        title: String,
+        authors: String,
+        abstractText: String,
+        date: String,
+        source: String,
+        url: String
+    ) {
         val openUrlButton = findViewById<MaterialButton>(R.id.open_url_button)
         if (url.isEmpty()) {
             openUrlButton.isVisible = false
