@@ -74,6 +74,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
+    private lateinit var searchCache: SearchCache
     private lateinit var query: String
 
     private var allResults: List<SearchResult> = emptyList()
@@ -102,6 +103,7 @@ class SearchResultsActivity : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
+        searchCache = SearchCache(this)
 
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         swipeRefresh.setOnRefreshListener {
@@ -133,6 +135,15 @@ class SearchResultsActivity : AppCompatActivity() {
         }
 
         setupFilterChips()
+
+        // Show cached results immediately so the user sees something while the live
+        // search is in flight. The cache is only used when the query matches exactly.
+        val cached = searchCache.load()
+        if (cached != null && cached.first == query) {
+            allResults = cached.second
+            applyFilter()
+        }
+
         runSearch(query)
     }
 
@@ -309,6 +320,9 @@ class SearchResultsActivity : AppCompatActivity() {
             runOnUiThread {
                 hideLoading()
                 allResults = searchResults.results
+                if (searchResults.results.isNotEmpty()) {
+                    searchCache.save(query, searchResults.results)
+                }
                 if (searchResults.results.isEmpty() && searchResults.hasErrors()) {
                     showErrorState(
                         getString(R.string.error_all_failed_title),
