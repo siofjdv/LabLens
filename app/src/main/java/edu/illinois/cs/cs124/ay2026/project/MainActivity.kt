@@ -1,12 +1,16 @@
 package edu.illinois.cs.cs124.ay2026.project
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
+import android.widget.Filter
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -30,12 +34,9 @@ class MainActivity : AppCompatActivity() {
         searchInput = findViewById(R.id.search_input)
         val searchButton = findViewById<MaterialButton>(R.id.search_button)
 
-        suggestionAdapter = ArrayAdapter(
-            this,
-            R.layout.item_search_suggestion,
-            R.id.suggestion_text,
-            mutableListOf()
-        )
+        // PassthroughArrayAdapter disables ArrayAdapter's built-in prefix filter so we can
+        // control exactly which items are shown via filterSuggestions().
+        suggestionAdapter = PassthroughArrayAdapter(this, R.layout.item_search_suggestion, R.id.suggestion_text)
         searchInput.setAdapter(suggestionAdapter)
         // Show dropdown as soon as the field is focused, even if it's empty
         searchInput.setOnFocusChangeListener { _, hasFocus ->
@@ -43,6 +44,16 @@ class MainActivity : AppCompatActivity() {
                 searchInput.showDropDown()
             }
         }
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val filtered = filterSuggestions(prefs.searchHistory, s?.toString() ?: "")
+                suggestionAdapter.clear()
+                suggestionAdapter.addAll(filtered)
+                if (filtered.isNotEmpty()) searchInput.showDropDown()
+            }
+        })
         // Tapping a suggestion immediately launches the search
         searchInput.setOnItemClickListener { _, _, position, _ ->
             val query = suggestionAdapter.getItem(position) ?: return@setOnItemClickListener
@@ -113,4 +124,19 @@ class MainActivity : AppCompatActivity() {
                 .putExtra(EXTRA_QUERY, query)
         )
     }
+}
+
+/**
+ * ArrayAdapter whose [getFilter] returns a no-op filter so the adapter never hides items
+ * on its own. We manage the item list directly via [filterSuggestions] in a TextWatcher.
+ */
+private class PassthroughArrayAdapter(context: Context, resource: Int, textViewResourceId: Int) :
+    ArrayAdapter<String>(context, resource, textViewResourceId, mutableListOf()) {
+
+    private val passthroughFilter = object : Filter() {
+        override fun performFiltering(constraint: CharSequence?) = FilterResults()
+        override fun publishResults(constraint: CharSequence?, results: FilterResults?) = Unit
+    }
+
+    override fun getFilter(): Filter = passthroughFilter
 }
