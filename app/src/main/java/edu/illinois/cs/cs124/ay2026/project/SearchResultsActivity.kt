@@ -253,7 +253,7 @@ class SearchResultsActivity : AppCompatActivity() {
             resultsCount.isVisible = true
             emptyState.isVisible = false
             recyclerView.isVisible = true
-            val adapter = SearchResultsAdapter(filtered, ::openDetail, ::onLongPress)
+            val adapter = SearchResultsAdapter(filtered, ::openDetail, ::onLongPress, query)
             adapter.selectedIds = selectedIds
             currentAdapter = adapter
             recyclerView.adapter = adapter

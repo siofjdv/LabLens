@@ -15,7 +15,8 @@ import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 class SearchResultsAdapter(
     private val results: List<SearchResult>,
     private val onResultClick: (SearchResult) -> Unit,
-    private val onResultLongClick: (SearchResult) -> Unit = {}
+    private val onResultLongClick: (SearchResult) -> Unit = {},
+    var query: String = ""
 ) : RecyclerView.Adapter<SearchResultsAdapter.ViewHolder>() {
 
     var selectedIds: Set<String> = emptySet()
@@ -31,7 +32,7 @@ class SearchResultsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(results[position], selectedIds, onResultClick, onResultLongClick)
+        holder.bind(results[position], selectedIds, query, onResultClick, onResultLongClick)
 
     override fun getItemCount() = results.size
 
@@ -46,6 +47,7 @@ class SearchResultsAdapter(
         fun bind(
             result: SearchResult,
             selectedIds: Set<String>,
+            query: String,
             onClick: (SearchResult) -> Unit,
             onLongClick: (SearchResult) -> Unit
         ) {
@@ -57,7 +59,7 @@ class SearchResultsAdapter(
             )
 
             date.text = result.publicationDate
-            title.text = result.title
+            title.text = highlightQuery(result.title, query)
 
             authors.text = result.authors
             authors.isVisible = result.authors.isNotEmpty()
