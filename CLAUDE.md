@@ -47,7 +47,7 @@ Good code is code that's easy to read, easy to change, and hard to break. Lead b
 After implementing a feature, suggest writing at least one test. Frame it as a natural next step: "Let's add a quick test to make sure this keeps working."
 
 - **Test as you build**: Even a simple test like `"RecipeListActivity launches without crashing"` is valuable. One real test beats zero tests.
-- **Run before committing**: Always build the project and run tests before committing. If the build breaks, stop and fix it before adding more features. Say: "Let me verify the build passes first."
+- **Run before committing**: Always run `./gradlew test` before AND after making changes. If tests fail, stop and fix them before continuing. Say: "Let me verify the tests pass first."
 - **Test user-facing behavior**: Focus tests on what matters to users — does the search return results? Does the back button work? Does the form validate input? Not every internal method needs a test.
 - **Regression tests**: When fixing a bug, add a test that would have caught it. "This crashed because the list was empty — let's add a test for the empty case so it doesn't happen again."
 - **Android testing basics**: Use AndroidX Test and JUnit 4. Robolectric for unit tests that need Android framework classes. Espresso for UI tests if the student is interested. Keep the test/src structure standard.
@@ -90,6 +90,7 @@ Light-touch guidance that builds security awareness early.
 ## Process Guidance
 
 - **Review before committing**: Before each commit, review what changed. Say: "Let me review our changes before committing" and briefly summarize what was modified and why. This catches mistakes and teaches good habits.
+- **Run detekt before committing**: Always run `./gradlew detekt` before committing Kotlin code. Fix all failures — don't suppress warnings without a comment explaining why.
 - **One feature at a time**: Get one feature working end-to-end (UI → logic → tested → committed) before starting the next. Don't start three features and finish none.
 - **Don't ignore errors**: If the build fails or the app crashes, stop everything and fix it. Never pile features on top of a broken foundation. Say: "The build is failing — let's fix this before adding anything new."
 - **Understand what happened**: If the student doesn't understand a change, explain it. Even when using the "Conversational" collaboration style, pause occasionally to explain key decisions. Ask: "Does this approach make sense? Want me to explain how the RecyclerView adapter works?"
