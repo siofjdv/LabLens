@@ -94,4 +94,32 @@ class SourceChipLabelTest {
         val many = List(25) { result(SearchResult.Source.PUBMED, "p$it") }
         assertEquals("PubMed (25)", sourceChipLabel(SearchResult.Source.PUBMED, many))
     }
+
+    // ---- zero count for absent sources ----
+
+    @Test
+    fun arxivZeroCountWhenOnlyPubmedResults() {
+        val pubmedOnly = listOf(result(SearchResult.Source.PUBMED))
+        assertEquals("arXiv (0)", sourceChipLabel(SearchResult.Source.ARXIV, pubmedOnly))
+    }
+
+    @Test
+    fun materialsZeroCountWhenOnlyArxivResults() {
+        val arxivOnly = listOf(result(SearchResult.Source.ARXIV))
+        assertEquals("Materials Project (0)", sourceChipLabel(SearchResult.Source.MATERIALS_PROJECT, arxivOnly))
+    }
+
+    @Test
+    fun allThreeSourcesShowCorrectIndependentCounts() {
+        assertEquals("arXiv (3)", sourceChipLabel(SearchResult.Source.ARXIV, mixed))
+        assertEquals("PubMed (2)", sourceChipLabel(SearchResult.Source.PUBMED, mixed))
+        assertEquals("Materials Project (1)", sourceChipLabel(SearchResult.Source.MATERIALS_PROJECT, mixed))
+    }
+
+    @Test
+    fun labelHasSpaceBetweenNameAndCount() {
+        val label = sourceChipLabel(SearchResult.Source.ARXIV, mixed)
+        // format must be "arXiv (3)", not "arXiv(3)"
+        assertTrue(label.contains(" ("))
+    }
 }
