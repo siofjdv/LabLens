@@ -71,6 +71,9 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var errorTitle: TextView
     private lateinit var errorMessage: TextView
     private lateinit var btnRetry: MaterialButton
+    private lateinit var chipArxiv: Chip
+    private lateinit var chipPubmed: Chip
+    private lateinit var chipMaterials: Chip
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
@@ -100,6 +103,9 @@ class SearchResultsActivity : AppCompatActivity() {
         errorTitle = findViewById(R.id.error_title)
         errorMessage = findViewById(R.id.error_message)
         btnRetry = findViewById(R.id.btn_retry)
+        chipArxiv = findViewById(R.id.chip_arxiv)
+        chipPubmed = findViewById(R.id.chip_pubmed)
+        chipMaterials = findViewById(R.id.chip_materials)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
@@ -148,9 +154,6 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun setupFilterChips() {
-        val chipArxiv = findViewById<Chip>(R.id.chip_arxiv)
-        val chipPubmed = findViewById<Chip>(R.id.chip_pubmed)
-        val chipMaterials = findViewById<Chip>(R.id.chip_materials)
         val chipDate = findViewById<Chip>(R.id.chip_date)
 
         val sourceChipMap = mapOf(
@@ -269,6 +272,9 @@ class SearchResultsActivity : AppCompatActivity() {
             currentAdapter = adapter
             recyclerView.adapter = adapter
         }
+        chipArxiv.text = sourceChipLabel(SearchResult.Source.ARXIV, allResults)
+        chipPubmed.text = sourceChipLabel(SearchResult.Source.PUBMED, allResults)
+        chipMaterials.text = sourceChipLabel(SearchResult.Source.MATERIALS_PROJECT, allResults)
     }
 
     private fun onLongPress(result: SearchResult) {
