@@ -64,6 +64,11 @@ class DetailActivity : AppCompatActivity() {
         dateView.text = date
         dateView.isVisible = date.isNotEmpty()
 
+        val readingTimeView = findViewById<TextView>(R.id.detail_reading_time)
+        val readingTimeLabel = estimateReadingTime(abstractText)
+        readingTimeView.text = readingTimeLabel
+        readingTimeView.isVisible = readingTimeLabel.isNotEmpty()
+
         val abstractView = findViewById<TextView>(R.id.detail_abstract)
         abstractView.text = abstractText
         abstractView.isVisible = abstractText.isNotEmpty()
