@@ -61,6 +61,9 @@
     <string name="error_all_failed_message">All sources failed to respond. Check your connection and try again.</string>
     <string name="error_partial_snack">%s unavailable — results may be incomplete</string>
 
+    <string name="copy_citation">Copy citation (APA)</string>
+    <string name="citation_copied">Citation copied to clipboard</string>
+
     <!-- Accessibility content descriptions -->
     <string name="cd_sort">Sort results</string>
     <string name="cd_switch_arxiv">arXiv</string>

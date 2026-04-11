@@ -1,10 +1,14 @@
 package edu.illinois.cs.cs124.ay2026.project
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
@@ -98,6 +102,14 @@ class DetailActivity : AppCompatActivity() {
                 }
                 startActivity(Intent.createChooser(shareIntent, title))
             }
+        }
+
+        val copyCitationButton = findViewById<MaterialButton>(R.id.copy_citation_button)
+        copyCitationButton.setOnClickListener {
+            val citation = formatApaCitation(title, authors, date, source, url)
+            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("citation", citation))
+            Toast.makeText(this, R.string.citation_copied, Toast.LENGTH_SHORT).show()
         }
 
         val saveButton = findViewById<MaterialButton>(R.id.save_button)
