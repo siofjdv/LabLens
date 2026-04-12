@@ -22,6 +22,12 @@ interface SavedItemDao {
     @Query("UPDATE saved_items SET note = :note WHERE id = :id")
     fun updateNote(id: String, note: String)
 
+    @Query("SELECT tags FROM saved_items WHERE id = :id")
+    fun getTags(id: String): String?
+
+    @Query("UPDATE saved_items SET tags = :tags WHERE id = :id")
+    fun updateTags(id: String, tags: String)
+
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)
 

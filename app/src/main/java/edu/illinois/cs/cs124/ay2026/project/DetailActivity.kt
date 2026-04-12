@@ -14,6 +14,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
@@ -94,23 +96,28 @@ class DetailActivity : AppCompatActivity() {
         val dao = AppDatabase.getInstance(this).savedItemDao()
         val prefs = AppPreferences(this)
         val noteEditText = findViewById<TextInputEditText>(R.id.note_edit_text)
-        val noteSection = listOf<View>(
-            findViewById(R.id.note_divider),
-            findViewById(R.id.note_label),
-            findViewById(R.id.note_input_layout),
-            findViewById(R.id.save_note_button)
+        val tagsEditText = findViewById<TextInputEditText>(R.id.tags_edit_text)
+        val tagsChipGroup = findViewById<ChipGroup>(R.id.tags_chip_group)
+        val savedOnlyViews = listOf<View>(
+            findViewById(R.id.note_divider), findViewById(R.id.note_label),
+            findViewById(R.id.note_input_layout), findViewById(R.id.save_note_button),
+            findViewById(R.id.tags_label), findViewById(R.id.tags_input_layout),
+            findViewById(R.id.save_tags_button), tagsChipGroup
         )
 
         setupNoteButton(id, noteEditText, dao)
+        setupTagsButton(id, tagsEditText, tagsChipGroup, dao)
 
-        // Check saved state on a background thread, then wire up the button
         executor.execute {
             val savedState = dao.isSaved(id) > 0
             val existingNote = if (savedState) dao.getNote(id).orEmpty() else ""
+            val existingTags = if (savedState) dao.getTags(id).orEmpty() else ""
             runOnUiThread {
                 updateSaveButton(saveButton, savedState)
-                noteSection.forEach { it.isVisible = savedState }
+                savedOnlyViews.forEach { it.isVisible = savedState }
                 noteEditText.setText(existingNote)
+                tagsEditText.setText(existingTags)
+                refreshTagChips(tagsChipGroup, parseTags(existingTags))
                 saveButton.setOnClickListener {
                     val nowSaved = saveButton.tag as? Boolean ?: false
                     executor.execute {
@@ -123,8 +130,8 @@ class DetailActivity : AppCompatActivity() {
                         runOnUiThread {
                             val nextSaved = !nowSaved
                             updateSaveButton(saveButton, nextSaved)
-                            noteSection.forEach { it.isVisible = nextSaved }
-                            if (!nextSaved) noteEditText.setText("")
+                            savedOnlyViews.forEach { it.isVisible = nextSaved }
+                            if (!nextSaved) { noteEditText.setText(""); tagsEditText.setText("") }
                         }
                     }
                 }
@@ -185,6 +192,33 @@ class DetailActivity : AppCompatActivity() {
                     Toast.makeText(this, R.string.note_saved, Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+
+    private fun setupTagsButton(
+        id: String,
+        tagsEditText: TextInputEditText,
+        tagsChipGroup: ChipGroup,
+        dao: edu.illinois.cs.cs124.ay2026.project.db.SavedItemDao
+    ) {
+        findViewById<MaterialButton>(R.id.save_tags_button).setOnClickListener {
+            val normalized = serializeTags(parseTags(tagsEditText.text?.toString() ?: ""))
+            executor.execute {
+                dao.updateTags(id, normalized)
+                runOnUiThread {
+                    tagsEditText.setText(normalized)
+                    refreshTagChips(tagsChipGroup, parseTags(normalized))
+                    Toast.makeText(this, R.string.tags_saved, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun refreshTagChips(chipGroup: ChipGroup, tags: List<String>) {
+        chipGroup.removeAllViews()
+        chipGroup.isVisible = tags.isNotEmpty()
+        tags.forEach { tag ->
+            chipGroup.addView(Chip(this).apply { text = tag; isClickable = false })
         }
     }
 

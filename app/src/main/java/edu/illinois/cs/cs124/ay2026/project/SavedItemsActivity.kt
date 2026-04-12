@@ -5,10 +5,13 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.HorizontalScrollView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
@@ -20,7 +23,11 @@ class SavedItemsActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyState: View
+    private lateinit var tagFilterBar: HorizontalScrollView
+    private lateinit var tagFilterChips: ChipGroup
     private var clearAllItem: MenuItem? = null
+    private var activeTagFilter: String = ""
+    private var allItems: List<SavedItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,6 +40,8 @@ class SavedItemsActivity : AppCompatActivity() {
 
         recyclerView = findViewById(R.id.saved_recycler)
         emptyState = findViewById(R.id.saved_empty_state)
+        tagFilterBar = findViewById(R.id.tag_filter_bar)
+        tagFilterChips = findViewById(R.id.tag_filter_chips)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         loadSavedItems()
@@ -66,9 +75,12 @@ class SavedItemsActivity : AppCompatActivity() {
         executor.execute {
             dao.deleteAll()
             runOnUiThread {
+                allItems = emptyList()
+                activeTagFilter = ""
                 recyclerView.adapter = null
                 recyclerView.isVisible = false
                 emptyState.isVisible = true
+                tagFilterBar.isVisible = false
                 clearAllItem?.isEnabled = false
             }
         }
@@ -79,17 +91,54 @@ class SavedItemsActivity : AppCompatActivity() {
         executor.execute {
             val items = dao.getAll()
             runOnUiThread {
-                val hasItems = items.isNotEmpty()
-                clearAllItem?.isEnabled = hasItems
-                if (!hasItems) {
-                    emptyState.isVisible = true
-                    recyclerView.isVisible = false
-                } else {
-                    emptyState.isVisible = false
-                    recyclerView.isVisible = true
-                    recyclerView.adapter = SavedItemsAdapter(items) { item -> openDetail(item) }
-                }
+                allItems = items
+                clearAllItem?.isEnabled = items.isNotEmpty()
+                rebuildTagFilterBar(allTags(items))
+                applyTagFilter()
             }
+        }
+    }
+
+    private fun rebuildTagFilterBar(tags: List<String>) {
+        tagFilterChips.removeAllViews()
+        if (tags.isEmpty()) { tagFilterBar.isVisible = false; return }
+        tagFilterBar.isVisible = true
+
+        val allChip = Chip(this).apply {
+            text = getString(R.string.tag_filter_all)
+            isCheckable = true
+            isChecked = activeTagFilter.isEmpty()
+        }
+        allChip.setOnClickListener { activeTagFilter = ""; allChip.isChecked = true; applyTagFilter() }
+        tagFilterChips.addView(allChip)
+
+        tags.forEach { tag ->
+            val chip = Chip(this).apply {
+                text = tag
+                isCheckable = true
+                isChecked = activeTagFilter == tag
+            }
+            chip.setOnClickListener {
+                activeTagFilter = tag
+                for (i in 0 until tagFilterChips.childCount) {
+                    (tagFilterChips.getChildAt(i) as? Chip)?.isChecked = false
+                }
+                chip.isChecked = true
+                applyTagFilter()
+            }
+            tagFilterChips.addView(chip)
+        }
+    }
+
+    private fun applyTagFilter() {
+        val filtered = filterByTag(allItems, activeTagFilter)
+        if (filtered.isEmpty()) {
+            emptyState.isVisible = true
+            recyclerView.isVisible = false
+        } else {
+            emptyState.isVisible = false
+            recyclerView.isVisible = true
+            recyclerView.adapter = SavedItemsAdapter(filtered) { item -> openDetail(item) }
         }
     }
 
