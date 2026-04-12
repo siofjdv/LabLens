@@ -62,6 +62,10 @@
     <string name="error_partial_snack">%s unavailable — results may be incomplete</string>
 
     <string name="popular_badge">Popular</string>
+    <string name="note_label">My notes</string>
+    <string name="note_hint">Add a personal note…</string>
+    <string name="save_note">Save note</string>
+    <string name="note_saved">Note saved</string>
     <string name="related_searches_label">Related:</string>
     <string name="copy_citation">Copy citation (APA)</string>
     <string name="citation_copied">Citation copied to clipboard</string>

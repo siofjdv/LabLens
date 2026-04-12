@@ -16,6 +16,12 @@ interface SavedItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(item: SavedItem)
 
+    @Query("SELECT note FROM saved_items WHERE id = :id")
+    fun getNote(id: String): String?
+
+    @Query("UPDATE saved_items SET note = :note WHERE id = :id")
+    fun updateNote(id: String, note: String)
+
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)
 

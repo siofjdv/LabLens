@@ -7,12 +7,14 @@ import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
 import java.util.concurrent.Executors
@@ -86,6 +88,58 @@ class DetailActivity : AppCompatActivity() {
         source: String,
         url: String
     ) {
+        setupActionButtons(title, authors, date, source, url)
+
+        val saveButton = findViewById<MaterialButton>(R.id.save_button)
+        val dao = AppDatabase.getInstance(this).savedItemDao()
+        val prefs = AppPreferences(this)
+        val noteEditText = findViewById<TextInputEditText>(R.id.note_edit_text)
+        val noteSection = listOf<View>(
+            findViewById(R.id.note_divider),
+            findViewById(R.id.note_label),
+            findViewById(R.id.note_input_layout),
+            findViewById(R.id.save_note_button)
+        )
+
+        setupNoteButton(id, noteEditText, dao)
+
+        // Check saved state on a background thread, then wire up the button
+        executor.execute {
+            val savedState = dao.isSaved(id) > 0
+            val existingNote = if (savedState) dao.getNote(id).orEmpty() else ""
+            runOnUiThread {
+                updateSaveButton(saveButton, savedState)
+                noteSection.forEach { it.isVisible = savedState }
+                noteEditText.setText(existingNote)
+                saveButton.setOnClickListener {
+                    val nowSaved = saveButton.tag as? Boolean ?: false
+                    executor.execute {
+                        if (nowSaved) {
+                            dao.delete(id)
+                        } else {
+                            dao.insert(SavedItem(id, title, authors, abstractText, date, source, url))
+                            prefs.incrementSaveCount(id)
+                        }
+                        runOnUiThread {
+                            val nextSaved = !nowSaved
+                            updateSaveButton(saveButton, nextSaved)
+                            noteSection.forEach { it.isVisible = nextSaved }
+                            if (!nextSaved) noteEditText.setText("")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Suppress("LongParameterList")
+    private fun setupActionButtons(
+        title: String,
+        authors: String,
+        date: String,
+        source: String,
+        url: String
+    ) {
         val openUrlButton = findViewById<MaterialButton>(R.id.open_url_button)
         if (url.isEmpty()) {
             openUrlButton.isVisible = false
@@ -109,34 +163,26 @@ class DetailActivity : AppCompatActivity() {
             }
         }
 
-        val copyCitationButton = findViewById<MaterialButton>(R.id.copy_citation_button)
-        copyCitationButton.setOnClickListener {
+        findViewById<MaterialButton>(R.id.copy_citation_button).setOnClickListener {
             val citation = formatApaCitation(title, authors, date, source, url)
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("citation", citation))
             Toast.makeText(this, R.string.citation_copied, Toast.LENGTH_SHORT).show()
         }
+    }
 
-        val saveButton = findViewById<MaterialButton>(R.id.save_button)
-        val dao = AppDatabase.getInstance(this).savedItemDao()
-        val prefs = AppPreferences(this)
-
-        // Check saved state on a background thread, then wire up the button
-        executor.execute {
-            val savedState = dao.isSaved(id) > 0
-            runOnUiThread {
-                updateSaveButton(saveButton, savedState)
-                saveButton.setOnClickListener {
-                    val nowSaved = saveButton.tag as? Boolean ?: false
-                    executor.execute {
-                        if (nowSaved) {
-                            dao.delete(id)
-                        } else {
-                            dao.insert(SavedItem(id, title, authors, abstractText, date, source, url))
-                            prefs.incrementSaveCount(id)
-                        }
-                        runOnUiThread { updateSaveButton(saveButton, !nowSaved) }
-                    }
+    private fun setupNoteButton(
+        id: String,
+        noteEditText: TextInputEditText,
+        dao: edu.illinois.cs.cs124.ay2026.project.db.SavedItemDao
+    ) {
+        findViewById<MaterialButton>(R.id.save_note_button).setOnClickListener {
+            val normalized = normalizeNote(noteEditText.text?.toString() ?: "")
+            executor.execute {
+                dao.updateNote(id, normalized)
+                runOnUiThread {
+                    noteEditText.setText(normalized)
+                    Toast.makeText(this, R.string.note_saved, Toast.LENGTH_SHORT).show()
                 }
             }
         }

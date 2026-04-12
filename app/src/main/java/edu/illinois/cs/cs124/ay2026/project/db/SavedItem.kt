@@ -13,5 +13,6 @@ data class SavedItem(
     val publicationDate: String,
     val source: String,
     val url: String,
-    val dateSaved: Long = System.currentTimeMillis()
+    val dateSaved: Long = System.currentTimeMillis(),
+    val note: String = ""
 )
