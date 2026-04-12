@@ -75,6 +75,7 @@
     <string name="copy_citation">Copy citation (APA)</string>
     <string name="citation_copied">Citation copied to clipboard</string>
 
+    <string name="saved_search_hint">Search by title or author</string>
     <string name="load_more">Load more results</string>
     <string name="load_more_loading">Loading…</string>
 

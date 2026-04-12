@@ -2,6 +2,8 @@ package edu.illinois.cs.cs124.ay2026.project
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -13,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
 import java.util.concurrent.Executors
@@ -25,8 +28,10 @@ class SavedItemsActivity : AppCompatActivity() {
     private lateinit var emptyState: View
     private lateinit var tagFilterBar: HorizontalScrollView
     private lateinit var tagFilterChips: ChipGroup
+    private lateinit var searchInput: TextInputEditText
     private var clearAllItem: MenuItem? = null
     private var activeTagFilter: String = ""
+    private var currentSearchQuery: String = ""
     private var allItems: List<SavedItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +47,17 @@ class SavedItemsActivity : AppCompatActivity() {
         emptyState = findViewById(R.id.saved_empty_state)
         tagFilterBar = findViewById(R.id.tag_filter_bar)
         tagFilterChips = findViewById(R.id.tag_filter_chips)
+        searchInput = findViewById(R.id.saved_search_input)
         recyclerView.layoutManager = LinearLayoutManager(this)
+
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                currentSearchQuery = s?.toString() ?: ""
+                applyFilters()
+            }
+        })
 
         loadSavedItems()
     }
@@ -77,6 +92,8 @@ class SavedItemsActivity : AppCompatActivity() {
             runOnUiThread {
                 allItems = emptyList()
                 activeTagFilter = ""
+                currentSearchQuery = ""
+                searchInput.text?.clear()
                 recyclerView.adapter = null
                 recyclerView.isVisible = false
                 emptyState.isVisible = true
@@ -94,7 +111,7 @@ class SavedItemsActivity : AppCompatActivity() {
                 allItems = items
                 clearAllItem?.isEnabled = items.isNotEmpty()
                 rebuildTagFilterBar(allTags(items))
-                applyTagFilter()
+                applyFilters()
             }
         }
     }
@@ -109,7 +126,7 @@ class SavedItemsActivity : AppCompatActivity() {
             isCheckable = true
             isChecked = activeTagFilter.isEmpty()
         }
-        allChip.setOnClickListener { activeTagFilter = ""; allChip.isChecked = true; applyTagFilter() }
+        allChip.setOnClickListener { activeTagFilter = ""; allChip.isChecked = true; applyFilters() }
         tagFilterChips.addView(allChip)
 
         tags.forEach { tag ->
@@ -124,14 +141,14 @@ class SavedItemsActivity : AppCompatActivity() {
                     (tagFilterChips.getChildAt(i) as? Chip)?.isChecked = false
                 }
                 chip.isChecked = true
-                applyTagFilter()
+                applyFilters()
             }
             tagFilterChips.addView(chip)
         }
     }
 
-    private fun applyTagFilter() {
-        val filtered = filterByTag(allItems, activeTagFilter)
+    private fun applyFilters() {
+        val filtered = searchSavedItems(filterByTag(allItems, activeTagFilter), currentSearchQuery)
         if (filtered.isEmpty()) {
             emptyState.isVisible = true
             recyclerView.isVisible = false
