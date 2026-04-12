@@ -53,6 +53,10 @@ class DetailActivity : AppCompatActivity() {
             it.setDisplayHomeAsUpEnabled(true)
         }
 
+        AppPreferences(this).recordRecentlyViewed(
+            RecentlyViewedItem(id, title, authors, abstractText, date, source, url)
+        )
+
         val sourceBadge = findViewById<TextView>(R.id.detail_source_badge)
         sourceBadge.text = source
         (sourceBadge.background.mutate() as GradientDrawable)

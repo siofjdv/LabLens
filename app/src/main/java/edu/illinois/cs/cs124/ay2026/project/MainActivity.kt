@@ -5,13 +5,17 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.Filter
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 
@@ -25,6 +29,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var searchInput: MaterialAutoCompleteTextView
     private lateinit var prefs: AppPreferences
     private lateinit var suggestionAdapter: ArrayAdapter<String>
+    private lateinit var recentlyViewedSection: LinearLayout
+    private lateinit var recentlyViewedChips: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,6 +38,8 @@ class MainActivity : AppCompatActivity() {
 
         prefs = AppPreferences(this)
         searchInput = findViewById(R.id.search_input)
+        recentlyViewedSection = findViewById(R.id.recently_viewed_section)
+        recentlyViewedChips = findViewById(R.id.recently_viewed_chips)
         val searchButton = findViewById<MaterialButton>(R.id.search_button)
 
         // PassthroughArrayAdapter disables ArrayAdapter's built-in prefix filter so we can
@@ -76,8 +84,36 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Refresh suggestions each time we return to this screen
         refreshSuggestions()
+        refreshRecentlyViewed()
+    }
+
+    private fun refreshRecentlyViewed() {
+        val history = prefs.recentlyViewed
+        recentlyViewedSection.isVisible = history.isNotEmpty()
+        if (history.isEmpty()) return
+
+        recentlyViewedChips.removeAllViews()
+        val inflater = LayoutInflater.from(this)
+        history.forEach { item ->
+            val card = inflater.inflate(R.layout.item_recently_viewed, recentlyViewedChips, false)
+            card.findViewById<TextView>(R.id.rv_source).text = item.source
+            card.findViewById<TextView>(R.id.rv_title).text = item.title
+            card.setOnClickListener {
+                startActivity(
+                    Intent(this, DetailActivity::class.java).apply {
+                        putExtra(DetailActivity.EXTRA_ID, item.id)
+                        putExtra(DetailActivity.EXTRA_TITLE, item.title)
+                        putExtra(DetailActivity.EXTRA_AUTHORS, item.authors)
+                        putExtra(DetailActivity.EXTRA_ABSTRACT, item.abstractText)
+                        putExtra(DetailActivity.EXTRA_DATE, item.publicationDate)
+                        putExtra(DetailActivity.EXTRA_SOURCE, item.source)
+                        putExtra(DetailActivity.EXTRA_URL, item.url)
+                    }
+                )
+            }
+            recentlyViewedChips.addView(card)
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

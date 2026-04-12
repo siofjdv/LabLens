@@ -1,6 +1,9 @@
 package edu.illinois.cs.cs124.ay2026.project
 
 import android.content.Context
+import com.google.gson.Gson
+import com.google.gson.JsonParseException
+import com.google.gson.reflect.TypeToken
 import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 
 /** Persists user preferences across sessions using SharedPreferences. */
@@ -54,6 +57,26 @@ class AppPreferences(context: Context) {
         prefs.edit().putInt("$KEY_SAVE_COUNT_PREFIX$id", getSaveCount(id) + 1).apply()
     }
 
+    /** The last 10 items the user opened in the detail screen, most-recent first. */
+    var recentlyViewed: List<RecentlyViewedItem>
+        get() {
+            val json = prefs.getString(KEY_RECENTLY_VIEWED, null) ?: return emptyList()
+            return try {
+                val type = object : TypeToken<List<RecentlyViewedItem>>() {}.type
+                gson.fromJson(json, type) ?: emptyList()
+            } catch (_: JsonParseException) {
+                emptyList()
+            }
+        }
+        private set(value) {
+            prefs.edit().putString(KEY_RECENTLY_VIEWED, gson.toJson(value)).apply()
+        }
+
+    /** Records that the user opened [item] in the detail screen. */
+    fun recordRecentlyViewed(item: RecentlyViewedItem) {
+        recentlyViewed = addToRecentlyViewed(recentlyViewed, item)
+    }
+
     /** Total number of searches the user has ever performed. */
     var totalSearchCount: Int
         get() = prefs.getInt(KEY_TOTAL_SEARCHES, 0)
@@ -72,6 +95,8 @@ class AppPreferences(context: Context) {
         private const val KEY_HISTORY = "search_history"
         private const val KEY_SAVE_COUNT_PREFIX = "save_count_"
         private const val KEY_TOTAL_SEARCHES = "total_search_count"
+        private const val KEY_RECENTLY_VIEWED = "recently_viewed"
         private const val MAX_HISTORY = 10
+        private val gson = Gson()
     }
 }

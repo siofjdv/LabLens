@@ -90,6 +90,7 @@
     <string name="load_more">Load more results</string>
     <string name="load_more_loading">Loading…</string>
 
+    <string name="recently_viewed_header">Recently viewed</string>
     <string name="stats_header">Your activity</string>
     <string name="stats_total_searches">Total searches</string>
     <string name="stats_total_saved">Items saved</string>
