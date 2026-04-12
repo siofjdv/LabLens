@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputEditText
@@ -74,6 +75,8 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var chipArxiv: Chip
     private lateinit var chipPubmed: Chip
     private lateinit var chipMaterials: Chip
+    private lateinit var relatedSearchesBar: android.widget.HorizontalScrollView
+    private lateinit var relatedSearchesChips: ChipGroup
 
     private val executor = Executors.newSingleThreadExecutor()
     private lateinit var searchManager: SearchManager
@@ -106,6 +109,8 @@ class SearchResultsActivity : AppCompatActivity() {
         chipArxiv = findViewById(R.id.chip_arxiv)
         chipPubmed = findViewById(R.id.chip_pubmed)
         chipMaterials = findViewById(R.id.chip_materials)
+        relatedSearchesBar = findViewById(R.id.related_searches_bar)
+        relatedSearchesChips = findViewById(R.id.related_searches_chips)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
@@ -275,6 +280,24 @@ class SearchResultsActivity : AppCompatActivity() {
         chipArxiv.text = sourceChipLabel(SearchResult.Source.ARXIV, allResults)
         chipPubmed.text = sourceChipLabel(SearchResult.Source.PUBMED, allResults)
         chipMaterials.text = sourceChipLabel(SearchResult.Source.MATERIALS_PROJECT, allResults)
+
+        val suggestions = relatedSearches(query, allResults)
+        relatedSearchesChips.removeAllViews()
+        relatedSearchesBar.isVisible = suggestions.isNotEmpty()
+        for (suggestion in suggestions) {
+            val chip = Chip(this).apply {
+                text = suggestion
+                isClickable = true
+                isFocusable = true
+            }
+            chip.setOnClickListener {
+                startActivity(
+                    Intent(this, SearchResultsActivity::class.java)
+                        .putExtra(MainActivity.EXTRA_QUERY, suggestion)
+                )
+            }
+            relatedSearchesChips.addView(chip)
+        }
     }
 
     private fun onLongPress(result: SearchResult) {

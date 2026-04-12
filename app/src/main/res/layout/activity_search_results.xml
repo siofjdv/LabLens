@@ -67,6 +67,44 @@
 
     </HorizontalScrollView>
 
+    <!-- Related searches row — shown after results load -->
+    <HorizontalScrollView
+        android:id="@+id/related_searches_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="8dp"
+        android:paddingBottom="4dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/related_searches_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/related_searches_label"
+                android:textSize="12sp"
+                android:textColor="?android:attr/textColorSecondary"
+                android:paddingEnd="4dp" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/related_searches_chips"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:singleLine="true"
+                app:chipSpacingHorizontal="4dp" />
+
+        </LinearLayout>
+
+    </HorizontalScrollView>
+
     <!-- Results count label — shown after results load, hidden during loading -->
     <TextView
         android:id="@+id/results_count"
@@ -79,7 +117,7 @@
         android:textColor="?android:attr/textColorSecondary"
         android:accessibilityLiveRegion="polite"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintTop_toBottomOf="@id/related_searches_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -88,7 +126,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintTop_toBottomOf="@id/related_searches_bar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -103,7 +141,7 @@
         android:gravity="center"
         android:padding="24dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintTop_toBottomOf="@id/related_searches_bar"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
@@ -117,7 +155,7 @@
         android:gravity="center"
         android:padding="32dp"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/filter_bar"
+        app:layout_constraintTop_toBottomOf="@id/related_searches_bar"
         app:layout_constraintBottom_toTopOf="@id/compare_bar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
