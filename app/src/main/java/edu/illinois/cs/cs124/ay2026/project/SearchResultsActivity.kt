@@ -371,6 +371,7 @@ class SearchResultsActivity : AppCompatActivity() {
                     currentOffset = 0
                     allResults = searchResults.results
                     lastPageHadResults = searchResults.results.isNotEmpty()
+                    appPreferences.recordSearch()
                     if (searchResults.results.isNotEmpty()) {
                         searchCache.save(query, searchResults.results)
                     }

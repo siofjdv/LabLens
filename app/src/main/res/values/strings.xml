@@ -90,6 +90,12 @@
     <string name="load_more">Load more results</string>
     <string name="load_more_loading">Loading…</string>
 
+    <string name="stats_header">Your activity</string>
+    <string name="stats_total_searches">Total searches</string>
+    <string name="stats_total_saved">Items saved</string>
+    <string name="stats_top_source">Top source</string>
+    <string name="stats_none">—</string>
+
     <!-- Accessibility content descriptions -->
     <string name="cd_sort">Sort results</string>
     <string name="cd_switch_arxiv">arXiv</string>

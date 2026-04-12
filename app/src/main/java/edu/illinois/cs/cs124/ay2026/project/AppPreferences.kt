@@ -54,6 +54,16 @@ class AppPreferences(context: Context) {
         prefs.edit().putInt("$KEY_SAVE_COUNT_PREFIX$id", getSaveCount(id) + 1).apply()
     }
 
+    /** Total number of searches the user has ever performed. */
+    var totalSearchCount: Int
+        get() = prefs.getInt(KEY_TOTAL_SEARCHES, 0)
+        private set(value) = prefs.edit().putInt(KEY_TOTAL_SEARCHES, value).apply()
+
+    /** Records that a search was performed. */
+    fun recordSearch() {
+        totalSearchCount = totalSearchCount + 1
+    }
+
     companion object {
         private const val PREFS_NAME = "lablens_prefs"
         private const val KEY_ARXIV = "source_arxiv"
@@ -61,6 +71,7 @@ class AppPreferences(context: Context) {
         private const val KEY_MATERIALS = "source_materials"
         private const val KEY_HISTORY = "search_history"
         private const val KEY_SAVE_COUNT_PREFIX = "save_count_"
+        private const val KEY_TOTAL_SEARCHES = "total_search_count"
         private const val MAX_HISTORY = 10
     }
 }

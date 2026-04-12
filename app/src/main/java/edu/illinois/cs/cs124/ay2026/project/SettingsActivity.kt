@@ -1,11 +1,16 @@
 package edu.illinois.cs.cs124.ay2026.project
 
 import android.os.Bundle
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.switchmaterial.SwitchMaterial
+import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
+import java.util.concurrent.Executors
 
 /** Lets the user choose which sources are included in searches by default. */
 class SettingsActivity : AppCompatActivity() {
+
+    private val executor = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -40,10 +45,33 @@ class SettingsActivity : AppCompatActivity() {
         switchArxiv.setOnCheckedChangeListener { _, checked -> prefs.arxivEnabled = checked }
         switchPubmed.setOnCheckedChangeListener { _, checked -> prefs.pubmedEnabled = checked }
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
+
+        loadStats(prefs)
+    }
+
+    private fun loadStats(prefs: AppPreferences) {
+        val dao = AppDatabase.getInstance(this).savedItemDao()
+        executor.execute {
+            val items = dao.getAll()
+            val stats = computeSearchStats(items, prefs.totalSearchCount)
+            runOnUiThread { bindStats(stats) }
+        }
+    }
+
+    private fun bindStats(stats: SearchStats) {
+        findViewById<TextView>(R.id.stat_total_searches).text = stats.totalSearches.toString()
+        findViewById<TextView>(R.id.stat_total_saved).text = stats.totalSaved.toString()
+        findViewById<TextView>(R.id.stat_top_source).text =
+            stats.mostUsedSource ?: getString(R.string.stats_none)
     }
 
     override fun onSupportNavigateUp(): Boolean {
         finish()
         return true
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        executor.shutdownNow()
     }
 }
