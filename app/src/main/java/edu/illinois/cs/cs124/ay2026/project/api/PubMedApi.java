@@ -20,7 +20,7 @@ public class PubMedApi {
 
     private static final String SEARCH_URL =
             "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
-                    + "?db=pubmed&retmode=json&retmax=10&sort=relevance&term=%s";
+                    + "?db=pubmed&retmode=json&retmax=10&retstart=%d&sort=relevance&term=%s";
     private static final String FETCH_URL =
             "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
                     + "?db=pubmed&retmode=json&id=%s";
@@ -32,16 +32,20 @@ public class PubMedApi {
     }
 
     public List<SearchResult> search(String query) throws IOException {
-        List<String> ids = fetchIds(query);
+        return search(query, 0);
+    }
+
+    public List<SearchResult> search(String query, int offset) throws IOException {
+        List<String> ids = fetchIds(query, offset);
         if (ids.isEmpty()) {
             return new ArrayList<>();
         }
         return fetchSummaries(ids);
     }
 
-    private List<String> fetchIds(String query) throws IOException {
+    private List<String> fetchIds(String query, int offset) throws IOException {
         String encodedQuery = java.net.URLEncoder.encode(query, "UTF-8");
-        String url = String.format(SEARCH_URL, encodedQuery);
+        String url = String.format(SEARCH_URL, offset, encodedQuery);
         return parseIds(get(url));
     }
 

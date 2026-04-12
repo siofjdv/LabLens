@@ -72,6 +72,7 @@ class SearchResultsActivity : AppCompatActivity() {
     private lateinit var errorTitle: TextView
     private lateinit var errorMessage: TextView
     private lateinit var btnRetry: MaterialButton
+    private lateinit var btnLoadMore: MaterialButton
     private lateinit var chipArxiv: Chip
     private lateinit var chipPubmed: Chip
     private lateinit var chipMaterials: Chip
@@ -89,6 +90,8 @@ class SearchResultsActivity : AppCompatActivity() {
     private var selectedIds: Set<String> = emptySet()
     private var currentAdapter: SearchResultsAdapter? = null
     private lateinit var appPreferences: AppPreferences
+    private var currentOffset = 0
+    private var lastPageHadResults = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -107,6 +110,7 @@ class SearchResultsActivity : AppCompatActivity() {
         errorTitle = findViewById(R.id.error_title)
         errorMessage = findViewById(R.id.error_message)
         btnRetry = findViewById(R.id.btn_retry)
+        btnLoadMore = findViewById(R.id.btn_load_more)
         chipArxiv = findViewById(R.id.chip_arxiv)
         chipPubmed = findViewById(R.id.chip_pubmed)
         chipMaterials = findViewById(R.id.chip_materials)
@@ -121,6 +125,7 @@ class SearchResultsActivity : AppCompatActivity() {
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         swipeRefresh.setOnRefreshListener {
             allResults = emptyList()
+            currentOffset = 0
             errorState.isVisible = false
             runSearch(query, showSkeleton = false)
         }
@@ -133,6 +138,11 @@ class SearchResultsActivity : AppCompatActivity() {
         btnRetry.setOnClickListener {
             errorState.isVisible = false
             runSearch(query)
+        }
+        btnLoadMore.setOnClickListener {
+            btnLoadMore.text = getString(R.string.load_more_loading)
+            btnLoadMore.isEnabled = false
+            runSearch(query, offset = currentOffset + 10, append = true)
         }
         findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener {
             clearSelection()
@@ -339,7 +349,7 @@ class SearchResultsActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
-    private fun runSearch(query: String, showSkeleton: Boolean = true) {
+    private fun runSearch(query: String, showSkeleton: Boolean = true, offset: Int = 0, append: Boolean = false) {
         if (!isOnline()) {
             showErrorState(
                 getString(R.string.error_offline_title),
@@ -348,16 +358,24 @@ class SearchResultsActivity : AppCompatActivity() {
             swipeRefresh.isRefreshing = false
             return
         }
-        showLoading(showSkeleton)
+        if (!append) showLoading(showSkeleton)
         executor.execute {
-            val searchResults = searchManager.search(query)
+            val searchResults = searchManager.search(query, offset)
             runOnUiThread {
-                hideLoading()
-                allResults = searchResults.results
-                if (searchResults.results.isNotEmpty()) {
-                    searchCache.save(query, searchResults.results)
+                if (!append) hideLoading()
+                if (append) {
+                    currentOffset = offset
+                    allResults = allResults + searchResults.results
+                    lastPageHadResults = searchResults.results.isNotEmpty()
+                } else {
+                    currentOffset = 0
+                    allResults = searchResults.results
+                    lastPageHadResults = searchResults.results.isNotEmpty()
+                    if (searchResults.results.isNotEmpty()) {
+                        searchCache.save(query, searchResults.results)
+                    }
                 }
-                if (searchResults.results.isEmpty() && searchResults.hasErrors()) {
+                if (allResults.isEmpty() && searchResults.hasErrors()) {
                     showErrorState(
                         getString(R.string.error_all_failed_title),
                         getString(R.string.error_all_failed_message)
@@ -372,8 +390,15 @@ class SearchResultsActivity : AppCompatActivity() {
                             .show()
                     }
                 }
+                updateLoadMoreButton()
             }
         }
+    }
+
+    private fun updateLoadMoreButton() {
+        btnLoadMore.text = getString(R.string.load_more)
+        btnLoadMore.isEnabled = true
+        btnLoadMore.isVisible = allResults.isNotEmpty() && lastPageHadResults
     }
 
     private fun showErrorState(title: String, message: String) {

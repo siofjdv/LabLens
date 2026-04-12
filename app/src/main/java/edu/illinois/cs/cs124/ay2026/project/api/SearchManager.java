@@ -58,6 +58,38 @@ public class SearchManager {
             enabledSources.add(SearchResult.Source.MATERIALS_PROJECT);
         }
 
+        return runTasks(tasks, enabledSources);
+    }
+
+    /**
+     * Searches all enabled sources in parallel starting at the given offset.
+     * Use offset=0 for the first page; increment by 10 for each subsequent page.
+     */
+    public SearchResult.SearchResults search(String query, int offset) {
+        if (offset == 0) return search(query);
+
+        List<Callable<List<SearchResult>>> tasks = new ArrayList<>();
+        List<SearchResult.Source> enabledSources = new ArrayList<>();
+
+        if (arxivEnabled) {
+            tasks.add(() -> arxivApi.search(query, offset));
+            enabledSources.add(SearchResult.Source.ARXIV);
+        }
+        if (pubMedEnabled) {
+            tasks.add(() -> pubMedApi.search(query, offset));
+            enabledSources.add(SearchResult.Source.PUBMED);
+        }
+        if (materialsProjectEnabled && !materialsProjectApi.getApiKey().isEmpty()) {
+            tasks.add(() -> materialsProjectApi.search(query, offset));
+            enabledSources.add(SearchResult.Source.MATERIALS_PROJECT);
+        }
+
+        return runTasks(tasks, enabledSources);
+    }
+
+    private SearchResult.SearchResults runTasks(
+            List<Callable<List<SearchResult>>> tasks,
+            List<SearchResult.Source> enabledSources) {
         List<SearchResult> merged = new ArrayList<>();
         List<String> errors = new ArrayList<>();
 

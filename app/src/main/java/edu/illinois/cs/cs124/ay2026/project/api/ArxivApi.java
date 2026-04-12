@@ -16,7 +16,7 @@ import org.xmlpull.v1.XmlPullParserFactory;
 public class ArxivApi {
 
     private static final String BASE_URL =
-            "https://export.arxiv.org/api/query?search_query=all:%s&max_results=10&sortBy=relevance";
+            "https://export.arxiv.org/api/query?search_query=all:%s&start=%d&max_results=10&sortBy=relevance";
 
     private final OkHttpClient httpClient;
 
@@ -25,8 +25,12 @@ public class ArxivApi {
     }
 
     public List<SearchResult> search(String query) throws IOException {
+        return search(query, 0);
+    }
+
+    public List<SearchResult> search(String query, int offset) throws IOException {
         String encodedQuery = java.net.URLEncoder.encode(query, "UTF-8");
-        String url = String.format(BASE_URL, encodedQuery);
+        String url = String.format(BASE_URL, encodedQuery, offset);
 
         Request request = new Request.Builder().url(url).build();
         try (Response response = httpClient.newCall(request).execute()) {

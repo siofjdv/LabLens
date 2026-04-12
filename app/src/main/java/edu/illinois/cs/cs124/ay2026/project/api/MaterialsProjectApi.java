@@ -20,7 +20,7 @@ public class MaterialsProjectApi {
 
     private static final String BASE_URL =
             "https://api.materialsproject.org/materials/summary/"
-                    + "?formula=%s&_fields=material_id,formula_pretty,energy_above_hull&_limit=10";
+                    + "?formula=%s&_fields=material_id,formula_pretty,energy_above_hull&_limit=10&_skip=%d";
 
     private final OkHttpClient httpClient;
     private final String apiKey;
@@ -35,8 +35,12 @@ public class MaterialsProjectApi {
     }
 
     public List<SearchResult> search(String query) throws IOException {
+        return search(query, 0);
+    }
+
+    public List<SearchResult> search(String query, int offset) throws IOException {
         String encodedQuery = java.net.URLEncoder.encode(query, "UTF-8");
-        String url = String.format(BASE_URL, encodedQuery);
+        String url = String.format(BASE_URL, encodedQuery, offset);
 
         Request request = new Request.Builder()
                 .url(url)
