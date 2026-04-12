@@ -8,10 +8,13 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -29,10 +32,15 @@ class SavedItemsActivity : AppCompatActivity() {
     private lateinit var tagFilterBar: HorizontalScrollView
     private lateinit var tagFilterChips: ChipGroup
     private lateinit var searchInput: TextInputEditText
+    private lateinit var selectionBar: LinearLayout
+    private lateinit var selectionCountText: TextView
+    private lateinit var btnDeleteSelected: MaterialButton
     private var clearAllItem: MenuItem? = null
     private var activeTagFilter: String = ""
     private var currentSearchQuery: String = ""
     private var currentSortOrder: SavedItemSortOrder = SavedItemSortOrder.DATE_SAVED_NEWEST
+    private var selectedIds: Set<String> = emptySet()
+    private var currentAdapter: SavedItemsAdapter? = null
     private var allItems: List<SavedItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,7 +57,15 @@ class SavedItemsActivity : AppCompatActivity() {
         tagFilterBar = findViewById(R.id.tag_filter_bar)
         tagFilterChips = findViewById(R.id.tag_filter_chips)
         searchInput = findViewById(R.id.saved_search_input)
+        selectionBar = findViewById(R.id.selection_bar)
+        selectionCountText = findViewById(R.id.selection_count_text)
+        btnDeleteSelected = findViewById(R.id.btn_delete_selected)
         recyclerView.layoutManager = LinearLayoutManager(this)
+
+        btnDeleteSelected.setOnClickListener { confirmBatchDelete() }
+        findViewById<MaterialButton>(R.id.btn_cancel_selection).setOnClickListener {
+            clearSelection()
+        }
 
         searchInput.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
@@ -176,7 +192,58 @@ class SavedItemsActivity : AppCompatActivity() {
         } else {
             emptyState.isVisible = false
             recyclerView.isVisible = true
-            recyclerView.adapter = SavedItemsAdapter(filtered) { item -> openDetail(item) }
+            val adapter = SavedItemsAdapter(filtered, ::openDetail, ::onLongPress)
+            adapter.selectedIds = selectedIds
+            currentAdapter = adapter
+            recyclerView.adapter = adapter
+        }
+    }
+
+    private fun onLongPress(item: SavedItem) {
+        selectedIds = toggleSelection(selectedIds, item.id)
+        currentAdapter?.selectedIds = selectedIds
+        updateSelectionBar()
+    }
+
+    private fun updateSelectionBar() {
+        val count = selectedIds.size
+        if (count == 0) {
+            selectionBar.visibility = View.GONE
+        } else {
+            selectionBar.visibility = View.VISIBLE
+            selectionCountText.text = getString(R.string.batch_delete_selected, count)
+        }
+    }
+
+    private fun clearSelection() {
+        selectedIds = emptySet()
+        currentAdapter?.selectedIds = selectedIds
+        updateSelectionBar()
+    }
+
+    private fun confirmBatchDelete() {
+        val count = selectedIds.size
+        MaterialAlertDialogBuilder(this)
+            .setTitle(resources.getQuantityString(R.plurals.batch_delete_confirm_title, count, count))
+            .setPositiveButton(R.string.batch_delete_action) { _, _ -> executeBatchDelete() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun executeBatchDelete() {
+        val toDelete = selectedIds.toSet()
+        val dao = AppDatabase.getInstance(this).savedItemDao()
+        executor.execute {
+            toDelete.forEach { dao.delete(it) }
+            runOnUiThread {
+                allItems = applyBatchDelete(allItems, toDelete)
+                selectedIds = emptySet()
+                currentAdapter?.selectedIds = selectedIds
+                updateSelectionBar()
+                clearAllItem?.isEnabled = allItems.isNotEmpty()
+                rebuildTagFilterBar(allTags(allItems))
+                applyFilters()
+            }
         }
     }
 
@@ -196,6 +263,8 @@ class SavedItemsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // Refresh in case the user unsaved an item from DetailActivity
+        selectedIds = emptySet()
+        updateSelectionBar()
         recyclerView.adapter = null
         emptyState.isVisible = false
         recyclerView.isVisible = true

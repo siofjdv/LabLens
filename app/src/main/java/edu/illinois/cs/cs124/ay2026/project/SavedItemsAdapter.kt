@@ -8,13 +8,21 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
 
-/** Displays a list of SavedItems in the saved items RecyclerView. */
+/** Displays a list of SavedItems. Supports long-press selection for batch delete. */
 class SavedItemsAdapter(
     private val items: List<SavedItem>,
-    private val onItemClick: (SavedItem) -> Unit
+    private val onItemClick: (SavedItem) -> Unit,
+    private val onItemLongClick: (SavedItem) -> Unit = {}
 ) : RecyclerView.Adapter<SavedItemsAdapter.ViewHolder>() {
+
+    var selectedIds: Set<String> = emptySet()
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -23,18 +31,24 @@ class SavedItemsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(items[position], onItemClick)
+        holder.bind(items[position], selectedIds, onItemClick, onItemLongClick)
 
     override fun getItemCount() = items.size
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val card = itemView as MaterialCardView
         private val sourceBadge: TextView = itemView.findViewById(R.id.source_badge)
         private val date: TextView = itemView.findViewById(R.id.result_date)
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
         private val abstractSnippet: TextView = itemView.findViewById(R.id.result_abstract)
 
-        fun bind(item: SavedItem, onClick: (SavedItem) -> Unit) {
+        fun bind(
+            item: SavedItem,
+            selectedIds: Set<String>,
+            onClick: (SavedItem) -> Unit,
+            onLongClick: (SavedItem) -> Unit
+        ) {
             val context = itemView.context
 
             sourceBadge.text = item.source
@@ -51,8 +65,11 @@ class SavedItemsAdapter(
             abstractSnippet.text = item.abstractText
             abstractSnippet.isVisible = item.abstractText.isNotEmpty()
 
-            // Build a combined content description so TalkBack reads the card as one unit
-            itemView.contentDescription = buildString {
+            val selected = item.id in selectedIds
+            card.strokeWidth = if (selected) dpToPx(context, 2) else 0
+            card.strokeColor = ContextCompat.getColor(context, R.color.blue_700)
+
+            card.contentDescription = buildString {
                 append(item.title)
                 append(". ")
                 append(item.source)
@@ -64,9 +81,14 @@ class SavedItemsAdapter(
                     append(". ")
                     append(item.authors)
                 }
+                if (selected) {
+                    append(". ")
+                    append(context.getString(R.string.cd_result_selected))
+                }
             }
 
             itemView.setOnClickListener { onClick(item) }
+            itemView.setOnLongClickListener { onLongClick(item); true }
         }
 
         private fun badgeColorRes(source: String) = when (source) {
@@ -75,5 +97,8 @@ class SavedItemsAdapter(
             "Materials Project" -> R.color.source_materials
             else -> R.color.blue_700
         }
+
+        private fun dpToPx(context: android.content.Context, dp: Int) =
+            (dp * context.resources.displayMetrics.density).toInt()
     }
 }
