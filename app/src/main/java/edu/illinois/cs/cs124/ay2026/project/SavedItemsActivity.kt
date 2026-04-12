@@ -32,6 +32,7 @@ class SavedItemsActivity : AppCompatActivity() {
     private var clearAllItem: MenuItem? = null
     private var activeTagFilter: String = ""
     private var currentSearchQuery: String = ""
+    private var currentSortOrder: SavedItemSortOrder = SavedItemSortOrder.DATE_SAVED_NEWEST
     private var allItems: List<SavedItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,11 +70,29 @@ class SavedItemsActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_clear_all) {
-            showClearAllDialog()
-            return true
+        return when (item.itemId) {
+            R.id.action_sort -> { showSortDialog(); true }
+            R.id.action_clear_all -> { showClearAllDialog(); true }
+            else -> super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
+    }
+
+    private fun showSortDialog() {
+        val options = arrayOf(
+            getString(R.string.saved_sort_date_saved),
+            getString(R.string.saved_sort_title_az),
+            getString(R.string.saved_sort_source)
+        )
+        val currentIndex = currentSortOrder.ordinal
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.saved_sort_label)
+            .setSingleChoiceItems(options, currentIndex) { dialog, which ->
+                currentSortOrder = SavedItemSortOrder.entries[which]
+                applyFilters()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showClearAllDialog() {
@@ -148,7 +167,9 @@ class SavedItemsActivity : AppCompatActivity() {
     }
 
     private fun applyFilters() {
-        val filtered = searchSavedItems(filterByTag(allItems, activeTagFilter), currentSearchQuery)
+        val filtered = currentSortOrder.apply(
+            searchSavedItems(filterByTag(allItems, activeTagFilter), currentSearchQuery)
+        )
         if (filtered.isEmpty()) {
             emptyState.isVisible = true
             recyclerView.isVisible = false
