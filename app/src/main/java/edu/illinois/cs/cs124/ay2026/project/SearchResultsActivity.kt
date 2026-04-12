@@ -88,6 +88,7 @@ class SearchResultsActivity : AppCompatActivity() {
     private var currentSort = SortOrder.RELEVANCE
     private var selectedIds: Set<String> = emptySet()
     private var currentAdapter: SearchResultsAdapter? = null
+    private lateinit var appPreferences: AppPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -115,6 +116,7 @@ class SearchResultsActivity : AppCompatActivity() {
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
         searchCache = SearchCache(this)
+        appPreferences = AppPreferences(this)
 
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         swipeRefresh.setOnRefreshListener {
@@ -272,7 +274,10 @@ class SearchResultsActivity : AppCompatActivity() {
             resultsCount.isVisible = true
             emptyState.isVisible = false
             recyclerView.isVisible = true
-            val adapter = SearchResultsAdapter(filtered, ::openDetail, ::onLongPress, query)
+            val saveCounts = filtered.associate { it.id to appPreferences.getSaveCount(it.id) }
+            val adapter = SearchResultsAdapter(
+                filtered, ::openDetail, ::onLongPress, query, popularIds(saveCounts)
+            )
             adapter.selectedIds = selectedIds
             currentAdapter = adapter
             recyclerView.adapter = adapter

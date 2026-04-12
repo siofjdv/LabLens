@@ -119,6 +119,7 @@ class DetailActivity : AppCompatActivity() {
 
         val saveButton = findViewById<MaterialButton>(R.id.save_button)
         val dao = AppDatabase.getInstance(this).savedItemDao()
+        val prefs = AppPreferences(this)
 
         // Check saved state on a background thread, then wire up the button
         executor.execute {
@@ -132,6 +133,7 @@ class DetailActivity : AppCompatActivity() {
                             dao.delete(id)
                         } else {
                             dao.insert(SavedItem(id, title, authors, abstractText, date, source, url))
+                            prefs.incrementSaveCount(id)
                         }
                         runOnUiThread { updateSaveButton(saveButton, !nowSaved) }
                     }

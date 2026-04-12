@@ -16,7 +16,8 @@ class SearchResultsAdapter(
     private val results: List<SearchResult>,
     private val onResultClick: (SearchResult) -> Unit,
     private val onResultLongClick: (SearchResult) -> Unit = {},
-    var query: String = ""
+    var query: String = "",
+    var popularIds: Set<String> = emptySet()
 ) : RecyclerView.Adapter<SearchResultsAdapter.ViewHolder>() {
 
     var selectedIds: Set<String> = emptySet()
@@ -32,13 +33,14 @@ class SearchResultsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(results[position], selectedIds, query, onResultClick, onResultLongClick)
+        holder.bind(results[position], selectedIds, popularIds, query, onResultClick, onResultLongClick)
 
     override fun getItemCount() = results.size
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val card = itemView as MaterialCardView
         private val sourceBadge: TextView = itemView.findViewById(R.id.source_badge)
+        private val popularBadge: TextView = itemView.findViewById(R.id.popular_badge)
         private val date: TextView = itemView.findViewById(R.id.result_date)
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
@@ -47,6 +49,7 @@ class SearchResultsAdapter(
         fun bind(
             result: SearchResult,
             selectedIds: Set<String>,
+            popularIds: Set<String>,
             query: String,
             onClick: (SearchResult) -> Unit,
             onLongClick: (SearchResult) -> Unit
@@ -57,6 +60,15 @@ class SearchResultsAdapter(
             (sourceBadge.background.mutate() as GradientDrawable).setColor(
                 ContextCompat.getColor(context, badgeColorRes(result.source))
             )
+
+            if (result.id in popularIds) {
+                (popularBadge.background.mutate() as GradientDrawable).setColor(
+                    ContextCompat.getColor(context, R.color.popular_badge)
+                )
+                popularBadge.isVisible = true
+            } else {
+                popularBadge.isVisible = false
+            }
 
             date.text = result.publicationDate
             title.text = highlightQuery(result.title, query)

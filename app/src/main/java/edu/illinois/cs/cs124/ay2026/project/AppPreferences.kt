@@ -46,12 +46,21 @@ class AppPreferences(context: Context) {
         searchHistory = updated
     }
 
+    /** Returns how many times [id] has ever been saved (persists across unsave/re-save). */
+    fun getSaveCount(id: String): Int = prefs.getInt("$KEY_SAVE_COUNT_PREFIX$id", 0)
+
+    /** Increments the all-time save count for [id] by 1. */
+    fun incrementSaveCount(id: String) {
+        prefs.edit().putInt("$KEY_SAVE_COUNT_PREFIX$id", getSaveCount(id) + 1).apply()
+    }
+
     companion object {
         private const val PREFS_NAME = "lablens_prefs"
         private const val KEY_ARXIV = "source_arxiv"
         private const val KEY_PUBMED = "source_pubmed"
         private const val KEY_MATERIALS = "source_materials"
         private const val KEY_HISTORY = "search_history"
+        private const val KEY_SAVE_COUNT_PREFIX = "save_count_"
         private const val MAX_HISTORY = 10
     }
 }
