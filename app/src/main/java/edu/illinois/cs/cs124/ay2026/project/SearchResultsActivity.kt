@@ -96,57 +96,29 @@ class SearchResultsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_search_results)
-
-        progressBar = findViewById(R.id.progress_bar)
-        emptyState = findViewById(R.id.empty_state)
-        resultsCount = findViewById(R.id.results_count)
-        skeletonContainer = findViewById(R.id.skeleton_container)
-        recyclerView = findViewById(R.id.results_recycler)
-        swipeRefresh = findViewById(R.id.swipe_refresh)
-        compareBar = findViewById(R.id.compare_bar)
-        selectionCountText = findViewById(R.id.selection_count_text)
-        btnCompare = findViewById(R.id.btn_compare)
-        errorState = findViewById(R.id.error_state)
-        errorTitle = findViewById(R.id.error_title)
-        errorMessage = findViewById(R.id.error_message)
-        btnRetry = findViewById(R.id.btn_retry)
-        btnLoadMore = findViewById(R.id.btn_load_more)
-        chipArxiv = findViewById(R.id.chip_arxiv)
-        chipPubmed = findViewById(R.id.chip_pubmed)
-        chipMaterials = findViewById(R.id.chip_materials)
-        relatedSearchesBar = findViewById(R.id.related_searches_bar)
-        relatedSearchesChips = findViewById(R.id.related_searches_chips)
-        recyclerView.layoutManager = LinearLayoutManager(this)
+        initViews()
 
         searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
         searchCache = SearchCache(this)
         appPreferences = AppPreferences(this)
 
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
+        supportActionBar?.title = query
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+
         swipeRefresh.setOnRefreshListener {
             allResults = emptyList()
             currentOffset = 0
             errorState.isVisible = false
             runSearch(query, showSkeleton = false)
         }
-
-        supportActionBar?.let {
-            it.title = query
-            it.setDisplayHomeAsUpEnabled(true)
-        }
-
-        btnRetry.setOnClickListener {
-            errorState.isVisible = false
-            runSearch(query)
-        }
+        btnRetry.setOnClickListener { errorState.isVisible = false; runSearch(query) }
         btnLoadMore.setOnClickListener {
             btnLoadMore.text = getString(R.string.load_more_loading)
             btnLoadMore.isEnabled = false
             runSearch(query, offset = currentOffset + 10, append = true)
         }
-        findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener {
-            clearSelection()
-        }
+        findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener { clearSelection() }
         btnCompare.setOnClickListener { openCompare() }
 
         // Pre-apply the user's default source preferences. If a source is disabled in
@@ -168,6 +140,29 @@ class SearchResultsActivity : AppCompatActivity() {
         }
 
         runSearch(query)
+    }
+
+    private fun initViews() {
+        progressBar = findViewById(R.id.progress_bar)
+        emptyState = findViewById(R.id.empty_state)
+        resultsCount = findViewById(R.id.results_count)
+        skeletonContainer = findViewById(R.id.skeleton_container)
+        recyclerView = findViewById(R.id.results_recycler)
+        swipeRefresh = findViewById(R.id.swipe_refresh)
+        compareBar = findViewById(R.id.compare_bar)
+        selectionCountText = findViewById(R.id.selection_count_text)
+        btnCompare = findViewById(R.id.btn_compare)
+        errorState = findViewById(R.id.error_state)
+        errorTitle = findViewById(R.id.error_title)
+        errorMessage = findViewById(R.id.error_message)
+        btnRetry = findViewById(R.id.btn_retry)
+        btnLoadMore = findViewById(R.id.btn_load_more)
+        chipArxiv = findViewById(R.id.chip_arxiv)
+        chipPubmed = findViewById(R.id.chip_pubmed)
+        chipMaterials = findViewById(R.id.chip_materials)
+        relatedSearchesBar = findViewById(R.id.related_searches_bar)
+        relatedSearchesChips = findViewById(R.id.related_searches_chips)
+        recyclerView.layoutManager = LinearLayoutManager(this)
     }
 
     private fun setupFilterChips() {
@@ -362,7 +357,13 @@ class SearchResultsActivity : AppCompatActivity() {
         executor.execute {
             val searchResults = searchManager.search(query, offset)
             runOnUiThread {
-                if (!append) hideLoading()
+                if (!append) {
+                    skeletonContainer.clearAnimation()
+                    skeletonContainer.isVisible = false
+                    progressBar.isVisible = false
+                    swipeRefresh.isRefreshing = false
+                    swipeRefresh.isVisible = true
+                }
                 if (append) {
                     currentOffset = offset
                     allResults = allResults + searchResults.results
@@ -391,15 +392,11 @@ class SearchResultsActivity : AppCompatActivity() {
                             .show()
                     }
                 }
-                updateLoadMoreButton()
+                btnLoadMore.text = getString(R.string.load_more)
+                btnLoadMore.isEnabled = true
+                btnLoadMore.isVisible = allResults.isNotEmpty() && lastPageHadResults
             }
         }
-    }
-
-    private fun updateLoadMoreButton() {
-        btnLoadMore.text = getString(R.string.load_more)
-        btnLoadMore.isEnabled = true
-        btnLoadMore.isVisible = allResults.isNotEmpty() && lastPageHadResults
     }
 
     private fun showErrorState(title: String, message: String) {
@@ -453,14 +450,6 @@ class SearchResultsActivity : AppCompatActivity() {
             skeletonContainer.isVisible = true
             swipeRefresh.isVisible = false
         }
-    }
-
-    private fun hideLoading() {
-        skeletonContainer.clearAnimation()
-        skeletonContainer.isVisible = false
-        progressBar.isVisible = false
-        swipeRefresh.isRefreshing = false
-        swipeRefresh.isVisible = true
     }
 
     override fun onSupportNavigateUp(): Boolean {

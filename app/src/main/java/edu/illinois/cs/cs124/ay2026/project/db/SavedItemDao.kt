@@ -16,17 +16,17 @@ interface SavedItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insert(item: SavedItem)
 
-    @Query("SELECT note FROM saved_items WHERE id = :id")
-    fun getNote(id: String): String?
+    @Query("SELECT * FROM saved_items WHERE id = :id LIMIT 1")
+    fun getById(id: String): SavedItem?
 
     @Query("UPDATE saved_items SET note = :note WHERE id = :id")
     fun updateNote(id: String, note: String)
 
-    @Query("SELECT tags FROM saved_items WHERE id = :id")
-    fun getTags(id: String): String?
-
     @Query("UPDATE saved_items SET tags = :tags WHERE id = :id")
     fun updateTags(id: String, tags: String)
+
+    @Query("UPDATE saved_items SET collection = :collection WHERE id = :id")
+    fun updateCollection(id: String, collection: String)
 
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)

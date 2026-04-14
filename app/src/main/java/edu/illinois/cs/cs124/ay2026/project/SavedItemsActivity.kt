@@ -31,12 +31,15 @@ class SavedItemsActivity : AppCompatActivity() {
     private lateinit var emptyState: View
     private lateinit var tagFilterBar: HorizontalScrollView
     private lateinit var tagFilterChips: ChipGroup
+    private lateinit var collectionFilterBar: HorizontalScrollView
+    private lateinit var collectionFilterChips: ChipGroup
     private lateinit var searchInput: TextInputEditText
     private lateinit var selectionBar: LinearLayout
     private lateinit var selectionCountText: TextView
     private lateinit var btnDeleteSelected: MaterialButton
     private var clearAllItem: MenuItem? = null
     private var activeTagFilter: String = ""
+    private var activeCollectionFilter: String = ""
     private var currentSearchQuery: String = ""
     private var currentSortOrder: SavedItemSortOrder = SavedItemSortOrder.DATE_SAVED_NEWEST
     private var selectedIds: Set<String> = emptySet()
@@ -56,6 +59,8 @@ class SavedItemsActivity : AppCompatActivity() {
         emptyState = findViewById(R.id.saved_empty_state)
         tagFilterBar = findViewById(R.id.tag_filter_bar)
         tagFilterChips = findViewById(R.id.tag_filter_chips)
+        collectionFilterBar = findViewById(R.id.collection_filter_bar)
+        collectionFilterChips = findViewById(R.id.collection_filter_chips)
         searchInput = findViewById(R.id.saved_search_input)
         selectionBar = findViewById(R.id.selection_bar)
         selectionCountText = findViewById(R.id.selection_count_text)
@@ -127,12 +132,14 @@ class SavedItemsActivity : AppCompatActivity() {
             runOnUiThread {
                 allItems = emptyList()
                 activeTagFilter = ""
+                activeCollectionFilter = ""
                 currentSearchQuery = ""
                 searchInput.text?.clear()
                 recyclerView.adapter = null
                 recyclerView.isVisible = false
                 emptyState.isVisible = true
                 tagFilterBar.isVisible = false
+                collectionFilterBar.isVisible = false
                 clearAllItem?.isEnabled = false
             }
         }
@@ -146,6 +153,7 @@ class SavedItemsActivity : AppCompatActivity() {
                 allItems = items
                 clearAllItem?.isEnabled = items.isNotEmpty()
                 rebuildTagFilterBar(allTags(items))
+                rebuildCollectionFilterBar(allCollections(items))
                 applyFilters()
             }
         }
@@ -182,9 +190,47 @@ class SavedItemsActivity : AppCompatActivity() {
         }
     }
 
+    private fun rebuildCollectionFilterBar(collections: List<String>) {
+        collectionFilterChips.removeAllViews()
+        if (collections.isEmpty()) { collectionFilterBar.isVisible = false; return }
+        collectionFilterBar.isVisible = true
+
+        val allChip = Chip(this).apply {
+            text = getString(R.string.collection_filter_all)
+            isCheckable = true
+            isChecked = activeCollectionFilter.isEmpty()
+        }
+        allChip.setOnClickListener {
+            activeCollectionFilter = ""
+            allChip.isChecked = true
+            applyFilters()
+        }
+        collectionFilterChips.addView(allChip)
+
+        collections.forEach { collection ->
+            val chip = Chip(this).apply {
+                text = collection
+                isCheckable = true
+                isChecked = activeCollectionFilter == collection
+            }
+            chip.setOnClickListener {
+                activeCollectionFilter = collection
+                for (i in 0 until collectionFilterChips.childCount) {
+                    (collectionFilterChips.getChildAt(i) as? Chip)?.isChecked = false
+                }
+                chip.isChecked = true
+                applyFilters()
+            }
+            collectionFilterChips.addView(chip)
+        }
+    }
+
     private fun applyFilters() {
         val filtered = currentSortOrder.apply(
-            searchSavedItems(filterByTag(allItems, activeTagFilter), currentSearchQuery)
+            searchSavedItems(
+                filterByCollection(filterByTag(allItems, activeTagFilter), activeCollectionFilter),
+                currentSearchQuery
+            )
         )
         if (filtered.isEmpty()) {
             emptyState.isVisible = true
@@ -242,6 +288,7 @@ class SavedItemsActivity : AppCompatActivity() {
                 updateSelectionBar()
                 clearAllItem?.isEnabled = allItems.isNotEmpty()
                 rebuildTagFilterBar(allTags(allItems))
+                rebuildCollectionFilterBar(allCollections(allItems))
                 applyFilters()
             }
         }

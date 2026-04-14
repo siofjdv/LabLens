@@ -102,26 +102,33 @@ class DetailActivity : AppCompatActivity() {
         val noteEditText = findViewById<TextInputEditText>(R.id.note_edit_text)
         val tagsEditText = findViewById<TextInputEditText>(R.id.tags_edit_text)
         val tagsChipGroup = findViewById<ChipGroup>(R.id.tags_chip_group)
+        val collectionEditText = findViewById<TextInputEditText>(R.id.collection_edit_text)
         val savedOnlyViews = listOf<View>(
             findViewById(R.id.note_divider), findViewById(R.id.note_label),
             findViewById(R.id.note_input_layout), findViewById(R.id.save_note_button),
             findViewById(R.id.tags_label), findViewById(R.id.tags_input_layout),
-            findViewById(R.id.save_tags_button), tagsChipGroup
+            findViewById(R.id.save_tags_button), tagsChipGroup,
+            findViewById(R.id.collection_label), findViewById(R.id.collection_input_layout),
+            findViewById(R.id.save_collection_button)
         )
 
         setupNoteButton(id, noteEditText, dao)
         setupTagsButton(id, tagsEditText, tagsChipGroup, dao)
+        setupCollectionButton(id, collectionEditText, dao)
 
         executor.execute {
-            val savedState = dao.isSaved(id) > 0
-            val existingNote = if (savedState) dao.getNote(id).orEmpty() else ""
-            val existingTags = if (savedState) dao.getTags(id).orEmpty() else ""
+            val savedItem = dao.getById(id)
+            val savedState = savedItem != null
+            val existingNote = savedItem?.note.orEmpty()
+            val existingTags = savedItem?.tags.orEmpty()
+            val existingCollection = savedItem?.collection.orEmpty()
             runOnUiThread {
                 updateSaveButton(saveButton, savedState)
                 savedOnlyViews.forEach { it.isVisible = savedState }
                 noteEditText.setText(existingNote)
                 tagsEditText.setText(existingTags)
                 refreshTagChips(tagsChipGroup, parseTags(existingTags))
+                collectionEditText.setText(existingCollection)
                 saveButton.setOnClickListener {
                     val nowSaved = saveButton.tag as? Boolean ?: false
                     executor.execute {
@@ -135,7 +142,11 @@ class DetailActivity : AppCompatActivity() {
                             val nextSaved = !nowSaved
                             updateSaveButton(saveButton, nextSaved)
                             savedOnlyViews.forEach { it.isVisible = nextSaved }
-                            if (!nextSaved) { noteEditText.setText(""); tagsEditText.setText("") }
+                            if (!nextSaved) {
+                                noteEditText.setText("")
+                                tagsEditText.setText("")
+                                collectionEditText.setText("")
+                            }
                         }
                     }
                 }
@@ -213,6 +224,23 @@ class DetailActivity : AppCompatActivity() {
                     tagsEditText.setText(normalized)
                     refreshTagChips(tagsChipGroup, parseTags(normalized))
                     Toast.makeText(this, R.string.tags_saved, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun setupCollectionButton(
+        id: String,
+        collectionEditText: TextInputEditText,
+        dao: edu.illinois.cs.cs124.ay2026.project.db.SavedItemDao
+    ) {
+        findViewById<MaterialButton>(R.id.save_collection_button).setOnClickListener {
+            val normalized = normalizeCollection(collectionEditText.text?.toString() ?: "")
+            executor.execute {
+                dao.updateCollection(id, normalized)
+                runOnUiThread {
+                    collectionEditText.setText(normalized)
+                    Toast.makeText(this, R.string.collection_saved, Toast.LENGTH_SHORT).show()
                 }
             }
         }

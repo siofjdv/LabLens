@@ -97,6 +97,12 @@
     <string name="stats_top_source">Top source</string>
     <string name="stats_none">—</string>
 
+    <string name="collection_label">Collection</string>
+    <string name="collection_hint">e.g. Thesis, Reading List</string>
+    <string name="save_collection">Save collection</string>
+    <string name="collection_saved">Collection saved</string>
+    <string name="collection_filter_all">All</string>
+
     <!-- Accessibility content descriptions -->
     <string name="cd_sort">Sort results</string>
     <string name="cd_switch_arxiv">arXiv</string>
