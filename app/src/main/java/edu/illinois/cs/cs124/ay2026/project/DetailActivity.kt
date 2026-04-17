@@ -14,6 +14,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
@@ -94,6 +95,7 @@ class DetailActivity : AppCompatActivity() {
         source: String,
         url: String
     ) {
+        setupSummarizeButton(abstractText)
         setupActionButtons(title, authors, date, source, url)
 
         val saveButton = findViewById<MaterialButton>(R.id.save_button)
@@ -151,6 +153,19 @@ class DetailActivity : AppCompatActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private fun setupSummarizeButton(abstractText: String) {
+        val summarizeButton = findViewById<MaterialButton>(R.id.summarize_button)
+        val summaryCard = findViewById<MaterialCardView>(R.id.summary_card)
+        val summaryText = findViewById<TextView>(R.id.summary_text)
+        if (abstractText.isBlank()) { summarizeButton.isVisible = false; return }
+        summarizeButton.setOnClickListener {
+            val summary = summarizeAbstract(abstractText)
+            summaryText.text = summary
+            summaryCard.isVisible = true
+            summarizeButton.isVisible = false
         }
     }
 

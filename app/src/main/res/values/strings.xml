@@ -97,6 +97,8 @@
     <string name="stats_top_source">Top source</string>
     <string name="stats_none">—</string>
 
+    <string name="summarize_button">Summarize</string>
+    <string name="summary_label">KEY SENTENCES</string>
     <string name="collection_label">Collection</string>
     <string name="collection_hint">e.g. Thesis, Reading List</string>
     <string name="save_collection">Save collection</string>
