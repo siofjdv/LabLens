@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="analytics_row_height">40dp</dimen>
+    <dimen name="analytics_row_gap">8dp</dimen>
+    <dimen name="analytics_count_margin">8dp</dimen>
+</resources>

@@ -377,6 +377,7 @@ class SearchResultsActivity : AppCompatActivity() {
                     allResults = searchResults.results
                     lastPageHadResults = searchResults.results.isNotEmpty()
                     appPreferences.recordSearch()
+                    appPreferences.recordSearchQuery(query)
                     if (searchResults.results.isNotEmpty()) {
                         searchCache.save(query, searchResults.results)
                     }

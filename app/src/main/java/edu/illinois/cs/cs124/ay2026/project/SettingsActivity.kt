@@ -1,8 +1,12 @@
 package edu.illinois.cs.cs124.ay2026.project
 
 import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.switchmaterial.SwitchMaterial
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
 import java.util.concurrent.Executors
@@ -47,6 +51,7 @@ class SettingsActivity : AppCompatActivity() {
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
 
         loadStats(prefs)
+        bindFrequentSearches(prefs.topSearchTerms())
     }
 
     private fun loadStats(prefs: AppPreferences) {
@@ -63,6 +68,51 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.stat_total_saved).text = stats.totalSaved.toString()
         findViewById<TextView>(R.id.stat_top_source).text =
             stats.mostUsedSource ?: getString(R.string.stats_none)
+    }
+
+    private fun bindFrequentSearches(terms: List<SearchTermFrequency>) {
+        val container = findViewById<LinearLayout>(R.id.analytics_chart_container)
+        val emptyView = findViewById<TextView>(R.id.analytics_empty)
+        if (terms.isEmpty()) {
+            emptyView.isVisible = true
+            return
+        }
+        val maxCount = terms.first().count
+        val rowHeight = resources.getDimensionPixelSize(R.dimen.analytics_row_height)
+        for (term in terms) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, rowHeight
+                ).also { it.bottomMargin = resources.getDimensionPixelSize(R.dimen.analytics_row_gap) }
+            }
+            val label = TextView(this).apply {
+                text = term.query
+                textSize = 13f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f)
+            }
+            val bar = LinearProgressIndicator(this).apply {
+                max = maxCount
+                progress = term.count
+                isIndeterminate = false
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 3f)
+            }
+            val countLabel = TextView(this).apply {
+                text = term.count.toString()
+                textSize = 12f
+                textAlignment = android.view.View.TEXT_ALIGNMENT_TEXT_END
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).also { it.marginStart = resources.getDimensionPixelSize(R.dimen.analytics_count_margin) }
+            }
+            row.addView(label)
+            row.addView(bar)
+            row.addView(countLabel)
+            container.addView(row)
+        }
     }
 
     override fun onSupportNavigateUp(): Boolean {

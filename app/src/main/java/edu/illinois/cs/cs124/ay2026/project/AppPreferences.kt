@@ -87,6 +87,29 @@ class AppPreferences(context: Context) {
         totalSearchCount = totalSearchCount + 1
     }
 
+    /**
+     * Full query log (with repetitions) used for frequency analytics, capped at [MAX_QUERY_LOG].
+     * Stored as a newline-delimited string; blank lines are ignored on read.
+     */
+    private var queryLog: List<String>
+        get() {
+            val raw = prefs.getString(KEY_QUERY_LOG, "") ?: ""
+            return if (raw.isEmpty()) emptyList() else raw.split("\n").filter { it.isNotBlank() }
+        }
+        set(value) {
+            prefs.edit().putString(KEY_QUERY_LOG, value.joinToString("\n")).apply()
+        }
+
+    /** Appends [query] to the frequency log, preserving up to [MAX_QUERY_LOG] entries. */
+    fun recordSearchQuery(query: String) {
+        if (query.isBlank()) return
+        queryLog = (queryLog + query).takeLast(MAX_QUERY_LOG)
+    }
+
+    /** Returns the top [limit] most-frequent search terms from the stored log. */
+    fun topSearchTerms(limit: Int = 5): List<SearchTermFrequency> =
+        topSearchTerms(queryLog, limit)
+
     companion object {
         private const val PREFS_NAME = "lablens_prefs"
         private const val KEY_ARXIV = "source_arxiv"
@@ -96,7 +119,9 @@ class AppPreferences(context: Context) {
         private const val KEY_SAVE_COUNT_PREFIX = "save_count_"
         private const val KEY_TOTAL_SEARCHES = "total_search_count"
         private const val KEY_RECENTLY_VIEWED = "recently_viewed"
+        private const val KEY_QUERY_LOG = "query_log"
         private const val MAX_HISTORY = 10
+        private const val MAX_QUERY_LOG = 200
         private val gson = Gson()
     }
 }
