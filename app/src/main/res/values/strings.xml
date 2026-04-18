@@ -97,6 +97,8 @@
     <string name="stats_top_source">Top source</string>
     <string name="stats_none">—</string>
 
+    <string name="compare_similarity_label">Similarity</string>
+    <string name="compare_similarity_value">%d%% match</string>
     <string name="analytics_header">Frequent searches</string>
     <string name="analytics_empty">No searches recorded yet.</string>
     <string name="top_keywords_menu">Top Keywords</string>

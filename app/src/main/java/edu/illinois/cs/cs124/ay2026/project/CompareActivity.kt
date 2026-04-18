@@ -50,6 +50,20 @@ class CompareActivity : AppCompatActivity() {
             colWidthPx = colWidthPx
         )
 
+        // Similarity row — only shown when exactly two results are compared
+        if (results.size == 2) {
+            val score = similarityScore(results[0], results[1])
+            addRow(
+                table,
+                label = getString(R.string.compare_similarity_label),
+                values = listOf(getString(R.string.compare_similarity_value, score)),
+                isHeader = false,
+                valueColors = null,
+                shaded = false,
+                colWidthPx = colWidthPx * results.size
+            )
+        }
+
         // Data rows
         val fields = listOf(
             getString(R.string.compare_field_title) to results.map { it.title },
