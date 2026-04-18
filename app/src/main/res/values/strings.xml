@@ -97,6 +97,9 @@
     <string name="stats_top_source">Top source</string>
     <string name="stats_none">—</string>
 
+    <string name="top_keywords_menu">Top Keywords</string>
+    <string name="top_keywords_title">Top Keywords</string>
+    <string name="top_keywords_empty">No results loaded yet.</string>
     <string name="summarize_button">Summarize</string>
     <string name="summary_label">KEY SENTENCES</string>
     <string name="collection_label">Collection</string>

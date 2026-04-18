@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.view.animation.AnimationUtils
 import android.widget.LinearLayout
@@ -26,6 +28,10 @@ import edu.illinois.cs.cs124.ay2026.project.api.SearchManager
 import edu.illinois.cs.cs124.ay2026.project.model.SearchResult
 import okhttp3.OkHttpClient
 import java.util.concurrent.Executors
+
+private val SOURCE_DISPLAY_NAMES = mapOf(
+    "ARXIV" to "arXiv", "PUBMED" to "PubMed", "MATERIALS_PROJECT" to "Materials Project"
+)
 
 enum class SortOrder {
     RELEVANCE,
@@ -118,7 +124,11 @@ class SearchResultsActivity : AppCompatActivity() {
             btnLoadMore.isEnabled = false
             runSearch(query, offset = currentOffset + 10, append = true)
         }
-        findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener { clearSelection() }
+        findViewById<MaterialButton>(R.id.btn_clear_selection).setOnClickListener {
+            selectedIds = emptySet()
+            currentAdapter?.selectedIds = selectedIds
+            updateCompareBar()
+        }
         btnCompare.setOnClickListener { openCompare() }
 
         // Pre-apply the user's default source preferences. If a source is disabled in
@@ -331,12 +341,6 @@ class SearchResultsActivity : AppCompatActivity() {
         }
     }
 
-    private fun clearSelection() {
-        selectedIds = emptySet()
-        currentAdapter?.selectedIds = selectedIds
-        updateCompareBar()
-    }
-
     private fun openCompare() {
         val selected = allResults.filter { it.id in selectedIds }
         val intent = Intent(this, CompareActivity::class.java)
@@ -385,7 +389,9 @@ class SearchResultsActivity : AppCompatActivity() {
                 } else {
                     applyFilter()
                     if (searchResults.hasErrors()) {
-                        val failedSources = searchResults.errors.map { friendlySourceName(it) }
+                        val failedSources = searchResults.errors.map { raw ->
+                            SOURCE_DISPLAY_NAMES.entries.firstOrNull { raw.startsWith(it.key) }?.value ?: "A source"
+                        }
                         val msg = getString(R.string.error_partial_snack, failedSources.joinToString(", "))
                         Snackbar.make(recyclerView, msg, Snackbar.LENGTH_LONG)
                             .setAction(R.string.error_retry) { runSearch(query, showSkeleton = false) }
@@ -408,14 +414,6 @@ class SearchResultsActivity : AppCompatActivity() {
         swipeRefresh.isVisible = false
         skeletonContainer.clearAnimation()
         skeletonContainer.isVisible = false
-    }
-
-    /** Returns a display name for the source from a raw SearchManager error string like "ARXIV: …". */
-    private fun friendlySourceName(raw: String): String = when {
-        raw.startsWith("ARXIV") -> "arXiv"
-        raw.startsWith("PUBMED") -> "PubMed"
-        raw.startsWith("MATERIALS_PROJECT") -> "Materials Project"
-        else -> "A source"
     }
 
     private fun isOnline(): Boolean {
@@ -450,6 +448,24 @@ class SearchResultsActivity : AppCompatActivity() {
             skeletonContainer.isVisible = true
             swipeRefresh.isVisible = false
         }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.menu_search_results, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId != R.id.action_top_keywords) return super.onOptionsItemSelected(item)
+        val keywords = topKeywords(allResults)
+        val message = if (keywords.isEmpty()) getString(R.string.top_keywords_empty)
+            else keywords.mapIndexed { i, kw -> "${i + 1}. ${kw.word}  (${kw.count})" }.joinToString("\n")
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.top_keywords_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+        return true
     }
 
     override fun onSupportNavigateUp(): Boolean {
