@@ -57,6 +57,8 @@
     <string name="settings_font_size_small">Small</string>
     <string name="settings_font_size_medium">Medium</string>
     <string name="settings_font_size_large">Large</string>
+    <string name="settings_haptic_label">Haptic feedback</string>
+    <string name="settings_haptic_desc">Vibrate when saving an item or copying a citation</string>
     <string name="settings_timeout_header">Network Timeout</string>
     <string name="settings_timeout_hint">How long to wait for each source before showing an error.</string>
     <string name="settings_timeout_5s">5s</string>

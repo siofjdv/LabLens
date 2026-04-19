@@ -51,6 +51,11 @@ class SettingsActivity : AppCompatActivity() {
         switchPubmed.setOnCheckedChangeListener { _, checked -> prefs.pubmedEnabled = checked }
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
 
+        val switchHaptic = findViewById<SwitchMaterial>(R.id.switch_haptic)
+        switchHaptic.isChecked = prefs.hapticFeedbackEnabled
+        findViewById<android.view.View>(R.id.row_haptic).setOnClickListener { switchHaptic.toggle() }
+        switchHaptic.setOnCheckedChangeListener { _, checked -> prefs.hapticFeedbackEnabled = checked }
+
         val timeoutToggle = findViewById<MaterialButtonToggleGroup>(R.id.timeout_toggle)
         timeoutToggle.check(when (prefs.networkTimeoutPreference) {
             NetworkTimeoutPreference.FIVE   -> R.id.timeout_5s

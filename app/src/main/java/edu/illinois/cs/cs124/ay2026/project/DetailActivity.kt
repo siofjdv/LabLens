@@ -137,6 +137,8 @@ class DetailActivity : AppCompatActivity() {
                 collectionEditText.setText(existingCollection)
                 saveButton.setOnClickListener {
                     val nowSaved = saveButton.tag as? Boolean ?: false
+                    hapticConstant(HapticEvent.SAVE, prefs.hapticFeedbackEnabled)
+                        ?.let { saveButton.performHapticFeedback(it) }
                     executor.execute {
                         if (nowSaved) {
                             dao.delete(id)
@@ -181,6 +183,7 @@ class DetailActivity : AppCompatActivity() {
         source: String,
         url: String
     ) {
+        val prefs = AppPreferences(this)
         val openUrlButton = findViewById<MaterialButton>(R.id.open_url_button)
         if (url.isEmpty()) {
             openUrlButton.isVisible = false
@@ -204,7 +207,10 @@ class DetailActivity : AppCompatActivity() {
             }
         }
 
-        findViewById<MaterialButton>(R.id.copy_citation_button).setOnClickListener {
+        val copyButton = findViewById<MaterialButton>(R.id.copy_citation_button)
+        copyButton.setOnClickListener {
+            hapticConstant(HapticEvent.COPY_CITATION, prefs.hapticFeedbackEnabled)
+                ?.let { copyButton.performHapticFeedback(it) }
             val citation = formatApaCitation(title, authors, date, source, url)
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("citation", citation))

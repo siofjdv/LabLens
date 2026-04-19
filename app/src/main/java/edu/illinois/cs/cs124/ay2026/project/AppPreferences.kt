@@ -125,6 +125,11 @@ class AppPreferences(context: Context) {
     fun topSearchTerms(limit: Int = 5): List<SearchTermFrequency> =
         topSearchTerms(queryLog, limit)
 
+    /** Whether haptic feedback fires on save and copy-citation actions. Defaults to true. */
+    var hapticFeedbackEnabled: Boolean
+        get() = prefs.getBoolean(KEY_HAPTIC, true)
+        set(value) = prefs.edit().putBoolean(KEY_HAPTIC, value).apply()
+
     /** The user's preferred network timeout. Defaults to TEN (10 seconds). */
     var networkTimeoutPreference: NetworkTimeoutPreference
         get() {
@@ -161,6 +166,7 @@ class AppPreferences(context: Context) {
         private const val KEY_DAILY_COUNT = "daily_search_count"
         private const val KEY_FONT_SIZE = "font_size_preference"
         private const val KEY_NETWORK_TIMEOUT = "network_timeout_preference"
+        private const val KEY_HAPTIC = "haptic_feedback_enabled"
         private const val MAX_HISTORY = 10
         private const val MAX_QUERY_LOG = 200
         private val gson = Gson()
