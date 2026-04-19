@@ -291,7 +291,8 @@ class SearchResultsActivity : AppCompatActivity() {
             recyclerView.isVisible = true
             val saveCounts = filtered.associate { it.id to appPreferences.getSaveCount(it.id) }
             val adapter = SearchResultsAdapter(
-                filtered, ::openDetail, ::onLongPress, query, popularIds(saveCounts)
+                filtered, ::openDetail, ::onLongPress, query, popularIds(saveCounts),
+                appPreferences.fontSizePreference
             )
             adapter.selectedIds = selectedIds
             currentAdapter = adapter

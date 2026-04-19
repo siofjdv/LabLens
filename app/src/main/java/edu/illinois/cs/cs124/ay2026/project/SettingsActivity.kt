@@ -6,6 +6,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.switchmaterial.SwitchMaterial
 import edu.illinois.cs.cs124.ay2026.project.db.AppDatabase
@@ -49,6 +50,22 @@ class SettingsActivity : AppCompatActivity() {
         switchArxiv.setOnCheckedChangeListener { _, checked -> prefs.arxivEnabled = checked }
         switchPubmed.setOnCheckedChangeListener { _, checked -> prefs.pubmedEnabled = checked }
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
+
+        val fontToggle = findViewById<MaterialButtonToggleGroup>(R.id.font_size_toggle)
+        fontToggle.check(when (prefs.fontSizePreference) {
+            FontSizePreference.SMALL  -> R.id.font_size_small
+            FontSizePreference.MEDIUM -> R.id.font_size_medium
+            FontSizePreference.LARGE  -> R.id.font_size_large
+        })
+        fontToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                prefs.fontSizePreference = when (checkedId) {
+                    R.id.font_size_small -> FontSizePreference.SMALL
+                    R.id.font_size_large -> FontSizePreference.LARGE
+                    else                 -> FontSizePreference.MEDIUM
+                }
+            }
+        }
 
         findViewById<TextView>(R.id.daily_search_message).text =
             dailySearchMessage(prefs.todaySearchCount)

@@ -17,7 +17,8 @@ class SearchResultsAdapter(
     private val onResultClick: (SearchResult) -> Unit,
     private val onResultLongClick: (SearchResult) -> Unit = {},
     var query: String = "",
-    var popularIds: Set<String> = emptySet()
+    var popularIds: Set<String> = emptySet(),
+    var fontSizePreference: FontSizePreference = FontSizePreference.MEDIUM
 ) : RecyclerView.Adapter<SearchResultsAdapter.ViewHolder>() {
 
     var selectedIds: Set<String> = emptySet()
@@ -33,7 +34,8 @@ class SearchResultsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(results[position], selectedIds, popularIds, query, onResultClick, onResultLongClick)
+        holder.bind(results[position], selectedIds, popularIds, query,
+            fontSizePreference, onResultClick, onResultLongClick)
 
     override fun getItemCount() = results.size
 
@@ -51,10 +53,14 @@ class SearchResultsAdapter(
             selectedIds: Set<String>,
             popularIds: Set<String>,
             query: String,
+            fontSizePreference: FontSizePreference,
             onClick: (SearchResult) -> Unit,
             onLongClick: (SearchResult) -> Unit
         ) {
             val context = itemView.context
+
+            title.textSize = listTitleTextSizeSp(fontSizePreference)
+            abstractSnippet.textSize = listAbstractTextSizeSp(fontSizePreference)
 
             sourceBadge.text = result.sourceLabel
             (sourceBadge.background.mutate() as GradientDrawable).setColor(

@@ -54,7 +54,8 @@ class DetailActivity : AppCompatActivity() {
             it.setDisplayHomeAsUpEnabled(true)
         }
 
-        AppPreferences(this).recordRecentlyViewed(
+        val appPrefs = AppPreferences(this)
+        appPrefs.recordRecentlyViewed(
             RecentlyViewedItem(id, title, authors, abstractText, date, source, url)
         )
 
@@ -63,7 +64,9 @@ class DetailActivity : AppCompatActivity() {
         (sourceBadge.background.mutate() as GradientDrawable)
             .setColor(badgeColorForSource(source))
 
-        findViewById<TextView>(R.id.detail_title).text = title
+        val titleView = findViewById<TextView>(R.id.detail_title)
+        titleView.textSize = detailTitleTextSizeSp(appPrefs.fontSizePreference)
+        titleView.text = title
 
         val authorsView = findViewById<TextView>(R.id.detail_authors)
         authorsView.text = authors
@@ -79,6 +82,7 @@ class DetailActivity : AppCompatActivity() {
         readingTimeView.isVisible = readingTimeLabel.isNotEmpty()
 
         val abstractView = findViewById<TextView>(R.id.detail_abstract)
+        abstractView.textSize = detailAbstractTextSizeSp(appPrefs.fontSizePreference)
         abstractView.text = abstractText
         abstractView.isVisible = abstractText.isNotEmpty()
 

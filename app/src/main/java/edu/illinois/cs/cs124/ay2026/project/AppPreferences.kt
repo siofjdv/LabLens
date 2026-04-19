@@ -125,6 +125,17 @@ class AppPreferences(context: Context) {
     fun topSearchTerms(limit: Int = 5): List<SearchTermFrequency> =
         topSearchTerms(queryLog, limit)
 
+    /** The user's preferred text size. Defaults to MEDIUM (matches original layout sizes). */
+    var fontSizePreference: FontSizePreference
+        get() {
+            val name = prefs.getString(KEY_FONT_SIZE, FontSizePreference.MEDIUM.name)
+                ?: FontSizePreference.MEDIUM.name
+            return try { FontSizePreference.valueOf(name) } catch (_: IllegalArgumentException) {
+                FontSizePreference.MEDIUM
+            }
+        }
+        set(value) = prefs.edit().putString(KEY_FONT_SIZE, value.name).apply()
+
     companion object {
         private const val PREFS_NAME = "lablens_prefs"
         private const val KEY_ARXIV = "source_arxiv"
@@ -137,6 +148,7 @@ class AppPreferences(context: Context) {
         private const val KEY_QUERY_LOG = "query_log"
         private const val KEY_DAILY_DATE = "daily_search_date"
         private const val KEY_DAILY_COUNT = "daily_search_count"
+        private const val KEY_FONT_SIZE = "font_size_preference"
         private const val MAX_HISTORY = 10
         private const val MAX_QUERY_LOG = 200
         private val gson = Gson()

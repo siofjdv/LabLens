@@ -53,6 +53,10 @@
     <string name="settings_source_pubmed_desc">Biomedical and life science literature</string>
     <string name="settings_source_materials">Materials Project</string>
     <string name="settings_source_materials_desc">Computational materials science data</string>
+    <string name="settings_font_size_header">Text Size</string>
+    <string name="settings_font_size_small">Small</string>
+    <string name="settings_font_size_medium">Medium</string>
+    <string name="settings_font_size_large">Large</string>
 
     <string name="error_retry">Retry</string>
     <string name="error_offline_title">No Internet Connection</string>
