@@ -104,9 +104,14 @@ class SearchResultsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_search_results)
         initViews()
 
-        searchManager = SearchManager(OkHttpClient(), BuildConfig.MATERIALS_PROJECT_API_KEY)
-        searchCache = SearchCache(this)
         appPreferences = AppPreferences(this)
+        val timeoutSec = timeoutSeconds(appPreferences.networkTimeoutPreference)
+        val httpClient = OkHttpClient.Builder()
+            .connectTimeout(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(timeoutSec, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
+        searchManager = SearchManager(httpClient, BuildConfig.MATERIALS_PROJECT_API_KEY)
+        searchCache = SearchCache(this)
 
         query = intent.getStringExtra(MainActivity.EXTRA_QUERY) ?: ""
         supportActionBar?.title = query

@@ -125,6 +125,17 @@ class AppPreferences(context: Context) {
     fun topSearchTerms(limit: Int = 5): List<SearchTermFrequency> =
         topSearchTerms(queryLog, limit)
 
+    /** The user's preferred network timeout. Defaults to TEN (10 seconds). */
+    var networkTimeoutPreference: NetworkTimeoutPreference
+        get() {
+            val name = prefs.getString(KEY_NETWORK_TIMEOUT, NetworkTimeoutPreference.TEN.name)
+                ?: NetworkTimeoutPreference.TEN.name
+            return try { NetworkTimeoutPreference.valueOf(name) } catch (_: IllegalArgumentException) {
+                NetworkTimeoutPreference.TEN
+            }
+        }
+        set(value) = prefs.edit().putString(KEY_NETWORK_TIMEOUT, value.name).apply()
+
     /** The user's preferred text size. Defaults to MEDIUM (matches original layout sizes). */
     var fontSizePreference: FontSizePreference
         get() {
@@ -149,6 +160,7 @@ class AppPreferences(context: Context) {
         private const val KEY_DAILY_DATE = "daily_search_date"
         private const val KEY_DAILY_COUNT = "daily_search_count"
         private const val KEY_FONT_SIZE = "font_size_preference"
+        private const val KEY_NETWORK_TIMEOUT = "network_timeout_preference"
         private const val MAX_HISTORY = 10
         private const val MAX_QUERY_LOG = 200
         private val gson = Gson()

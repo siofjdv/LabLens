@@ -51,6 +51,22 @@ class SettingsActivity : AppCompatActivity() {
         switchPubmed.setOnCheckedChangeListener { _, checked -> prefs.pubmedEnabled = checked }
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
 
+        val timeoutToggle = findViewById<MaterialButtonToggleGroup>(R.id.timeout_toggle)
+        timeoutToggle.check(when (prefs.networkTimeoutPreference) {
+            NetworkTimeoutPreference.FIVE   -> R.id.timeout_5s
+            NetworkTimeoutPreference.TEN    -> R.id.timeout_10s
+            NetworkTimeoutPreference.THIRTY -> R.id.timeout_30s
+        })
+        timeoutToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                prefs.networkTimeoutPreference = when (checkedId) {
+                    R.id.timeout_5s  -> NetworkTimeoutPreference.FIVE
+                    R.id.timeout_30s -> NetworkTimeoutPreference.THIRTY
+                    else             -> NetworkTimeoutPreference.TEN
+                }
+            }
+        }
+
         val fontToggle = findViewById<MaterialButtonToggleGroup>(R.id.font_size_toggle)
         fontToggle.check(when (prefs.fontSizePreference) {
             FontSizePreference.SMALL  -> R.id.font_size_small
