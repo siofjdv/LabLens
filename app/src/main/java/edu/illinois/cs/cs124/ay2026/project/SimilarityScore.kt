@@ -36,3 +36,14 @@ fun similarityScore(a: SearchResult, b: SearchResult): Int {
 }
 
 private fun Double.roundToInt(): Int = kotlin.math.round(this).toInt()
+
+/**
+ * Returns a human-readable label for a similarity [score] (0–100):
+ * "High" (≥75), "Medium" (40–74), "Low" (1–39), or "None" (0).
+ */
+fun similarityLabel(score: Int): String = when {
+    score >= 75 -> "High"
+    score >= 40 -> "Medium"
+    score >= 1  -> "Low"
+    else        -> "None"
+}

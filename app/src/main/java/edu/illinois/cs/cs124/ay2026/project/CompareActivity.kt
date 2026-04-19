@@ -53,10 +53,11 @@ class CompareActivity : AppCompatActivity() {
         // Similarity row — only shown when exactly two results are compared
         if (results.size == 2) {
             val score = similarityScore(results[0], results[1])
+            val label = similarityLabel(score)
             addRow(
                 table,
                 label = getString(R.string.compare_similarity_label),
-                values = listOf(getString(R.string.compare_similarity_value, score)),
+                values = listOf(getString(R.string.compare_similarity_value, score, label)),
                 isHeader = false,
                 valueColors = null,
                 shaded = false,

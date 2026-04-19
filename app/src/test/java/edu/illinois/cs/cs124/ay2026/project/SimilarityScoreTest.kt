@@ -137,4 +137,44 @@ class SimilarityScoreTest {
         val score = similarityScore(a, b)
         assertTrue(score in 0..100)
     }
+
+    // ---- similarityLabel: human-readable description of the score ----
+
+    @Test
+    fun labelForHighScore() {
+        // >= 75 should be "High"
+        assertEquals("High", similarityLabel(75))
+        assertEquals("High", similarityLabel(100))
+    }
+
+    @Test
+    fun labelForMediumScore() {
+        // 40–74 should be "Medium"
+        assertEquals("Medium", similarityLabel(40))
+        assertEquals("Medium", similarityLabel(74))
+    }
+
+    @Test
+    fun labelForLowScore() {
+        // 1–39 should be "Low"
+        assertEquals("Low", similarityLabel(1))
+        assertEquals("Low", similarityLabel(39))
+    }
+
+    @Test
+    fun labelForZeroScore() {
+        assertEquals("None", similarityLabel(0))
+    }
+
+    @Test
+    fun labelBoundaryAt75IsHigh() {
+        assertEquals("High", similarityLabel(75))
+        assertEquals("Medium", similarityLabel(74))
+    }
+
+    @Test
+    fun labelBoundaryAt40IsMedium() {
+        assertEquals("Medium", similarityLabel(40))
+        assertEquals("Low", similarityLabel(39))
+    }
 }
