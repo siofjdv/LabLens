@@ -320,6 +320,17 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- Daily search reminder -->
+        <TextView
+            android:id="@+id/daily_search_message"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="4dp"
+            android:paddingTop="16dp"
+            android:textSize="14sp"
+            android:textColor="?attr/colorPrimary"
+            android:textStyle="italic" />
+
         <!-- Frequent searches section -->
         <TextView
             android:layout_width="wrap_content"

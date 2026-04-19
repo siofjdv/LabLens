@@ -82,10 +82,25 @@ class AppPreferences(context: Context) {
         get() = prefs.getInt(KEY_TOTAL_SEARCHES, 0)
         private set(value) = prefs.edit().putInt(KEY_TOTAL_SEARCHES, value).apply()
 
-    /** Records that a search was performed. */
+    /** Records that a search was performed (updates both lifetime total and today's count). */
     fun recordSearch() {
         totalSearchCount = totalSearchCount + 1
+        val today = java.time.LocalDate.now().toString()
+        val storedDate = prefs.getString(KEY_DAILY_DATE, null)
+        val current = if (storedDate == today) prefs.getInt(KEY_DAILY_COUNT, 0) else 0
+        prefs.edit()
+            .putString(KEY_DAILY_DATE, today)
+            .putInt(KEY_DAILY_COUNT, current + 1)
+            .apply()
     }
+
+    /** Returns the number of searches performed today (resets at midnight). */
+    val todaySearchCount: Int
+        get() {
+            val today = java.time.LocalDate.now().toString()
+            val storedDate = prefs.getString(KEY_DAILY_DATE, null)
+            return if (storedDate == today) prefs.getInt(KEY_DAILY_COUNT, 0) else 0
+        }
 
     /**
      * Full query log (with repetitions) used for frequency analytics, capped at [MAX_QUERY_LOG].
@@ -120,6 +135,8 @@ class AppPreferences(context: Context) {
         private const val KEY_TOTAL_SEARCHES = "total_search_count"
         private const val KEY_RECENTLY_VIEWED = "recently_viewed"
         private const val KEY_QUERY_LOG = "query_log"
+        private const val KEY_DAILY_DATE = "daily_search_date"
+        private const val KEY_DAILY_COUNT = "daily_search_count"
         private const val MAX_HISTORY = 10
         private const val MAX_QUERY_LOG = 200
         private val gson = Gson()

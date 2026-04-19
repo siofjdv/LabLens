@@ -50,6 +50,9 @@ class SettingsActivity : AppCompatActivity() {
         switchPubmed.setOnCheckedChangeListener { _, checked -> prefs.pubmedEnabled = checked }
         switchMaterials.setOnCheckedChangeListener { _, checked -> prefs.materialsEnabled = checked }
 
+        findViewById<TextView>(R.id.daily_search_message).text =
+            dailySearchMessage(prefs.todaySearchCount)
+
         loadStats(prefs)
         bindFrequentSearches(prefs.topSearchTerms())
     }
