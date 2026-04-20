@@ -34,6 +34,23 @@
             app:layout_constraintStart_toStartOf="parent" />
 
         <TextView
+            android:id="@+id/pin_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="3dp"
+            android:text="@string/pin_badge"
+            android:textSize="11sp"
+            android:textColor="@color/white"
+            android:textStyle="bold"
+            android:letterSpacing="0.06"
+            android:background="@drawable/bg_source_badge"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintBaseline_toBaselineOf="@id/source_badge" />
+
+        <TextView
             android:id="@+id/popular_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -47,7 +64,7 @@
             android:background="@drawable/bg_source_badge"
             android:visibility="gone"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/pin_badge"
             app:layout_constraintBaseline_toBaselineOf="@id/source_badge" />
 
         <TextView

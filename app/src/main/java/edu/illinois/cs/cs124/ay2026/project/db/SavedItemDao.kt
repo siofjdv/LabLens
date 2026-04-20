@@ -28,6 +28,9 @@ interface SavedItemDao {
     @Query("UPDATE saved_items SET collection = :collection WHERE id = :id")
     fun updateCollection(id: String, collection: String)
 
+    @Query("UPDATE saved_items SET pinned = :pinned WHERE id = :id")
+    fun updatePinned(id: String, pinned: Boolean)
+
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)
 

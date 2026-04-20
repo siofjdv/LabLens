@@ -73,6 +73,9 @@
     <string name="error_partial_snack">%s unavailable — results may be incomplete</string>
 
     <string name="popular_badge">Popular</string>
+    <string name="pin_badge">Pinned</string>
+    <string name="pin_action">Pin</string>
+    <string name="unpin_action">Unpin</string>
     <string name="tags_label">Tags</string>
     <string name="tags_hint">e.g. to read, important, thesis</string>
     <string name="save_tags">Save tags</string>

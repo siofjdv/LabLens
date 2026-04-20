@@ -226,11 +226,12 @@ class SavedItemsActivity : AppCompatActivity() {
     }
 
     private fun applyFilters() {
-        val filtered = currentSortOrder.apply(
+        val filtered = applyWithPinning(
             searchSavedItems(
                 filterByCollection(filterByTag(allItems, activeTagFilter), activeCollectionFilter),
                 currentSearchQuery
-            )
+            ),
+            currentSortOrder
         )
         if (filtered.isEmpty()) {
             emptyState.isVisible = true
@@ -238,7 +239,7 @@ class SavedItemsActivity : AppCompatActivity() {
         } else {
             emptyState.isVisible = false
             recyclerView.isVisible = true
-            val adapter = SavedItemsAdapter(filtered, ::openDetail, ::onLongPress)
+            val adapter = SavedItemsAdapter(filtered, ::openDetail, ::onLongPress, ::onPinToggle)
             adapter.selectedIds = selectedIds
             currentAdapter = adapter
             recyclerView.adapter = adapter
@@ -249,6 +250,16 @@ class SavedItemsActivity : AppCompatActivity() {
         selectedIds = toggleSelection(selectedIds, item.id)
         currentAdapter?.selectedIds = selectedIds
         updateSelectionBar()
+    }
+
+    private fun onPinToggle(item: SavedItem) {
+        val dao = AppDatabase.getInstance(this).savedItemDao()
+        val nowPinned = !item.pinned
+        executor.execute {
+            dao.updatePinned(item.id, nowPinned)
+            allItems = allItems.map { if (it.id == item.id) it.copy(pinned = nowPinned) else it }
+            runOnUiThread { applyFilters() }
+        }
     }
 
     private fun updateSelectionBar() {

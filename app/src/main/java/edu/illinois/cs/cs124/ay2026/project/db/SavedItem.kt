@@ -16,5 +16,6 @@ data class SavedItem(
     val dateSaved: Long = System.currentTimeMillis(),
     val note: String = "",
     val tags: String = "",
-    val collection: String = ""
+    val collection: String = "",
+    val pinned: Boolean = false
 )

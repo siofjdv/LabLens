@@ -11,11 +11,12 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import edu.illinois.cs.cs124.ay2026.project.db.SavedItem
 
-/** Displays a list of SavedItems. Supports long-press selection for batch delete. */
+/** Displays a list of SavedItems. Supports long-press selection for batch delete and pin toggle. */
 class SavedItemsAdapter(
     private val items: List<SavedItem>,
     private val onItemClick: (SavedItem) -> Unit,
-    private val onItemLongClick: (SavedItem) -> Unit = {}
+    private val onItemLongClick: (SavedItem) -> Unit = {},
+    private val onPinToggle: (SavedItem) -> Unit = {}
 ) : RecyclerView.Adapter<SavedItemsAdapter.ViewHolder>() {
 
     var selectedIds: Set<String> = emptySet()
@@ -31,13 +32,14 @@ class SavedItemsAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
-        holder.bind(items[position], selectedIds, onItemClick, onItemLongClick)
+        holder.bind(items[position], selectedIds, onItemClick, onItemLongClick, onPinToggle)
 
     override fun getItemCount() = items.size
 
     class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val card = itemView as MaterialCardView
         private val sourceBadge: TextView = itemView.findViewById(R.id.source_badge)
+        private val pinBadge: TextView = itemView.findViewById(R.id.pin_badge)
         private val date: TextView = itemView.findViewById(R.id.result_date)
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
@@ -47,7 +49,8 @@ class SavedItemsAdapter(
             item: SavedItem,
             selectedIds: Set<String>,
             onClick: (SavedItem) -> Unit,
-            onLongClick: (SavedItem) -> Unit
+            onLongClick: (SavedItem) -> Unit,
+            onPinToggle: (SavedItem) -> Unit
         ) {
             val context = itemView.context
 
@@ -55,6 +58,14 @@ class SavedItemsAdapter(
             (sourceBadge.background.mutate() as GradientDrawable).setColor(
                 ContextCompat.getColor(context, badgeColorRes(item.source))
             )
+
+            pinBadge.isVisible = item.pinned
+            if (item.pinned) {
+                (pinBadge.background.mutate() as GradientDrawable).setColor(
+                    ContextCompat.getColor(context, R.color.pin_badge)
+                )
+            }
+            pinBadge.setOnClickListener { onPinToggle(item) }
 
             date.text = item.publicationDate
             title.text = item.title
@@ -80,6 +91,10 @@ class SavedItemsAdapter(
                 if (item.authors.isNotEmpty()) {
                     append(". ")
                     append(item.authors)
+                }
+                if (item.pinned) {
+                    append(". ")
+                    append(context.getString(R.string.pin_badge))
                 }
                 if (selected) {
                     append(". ")

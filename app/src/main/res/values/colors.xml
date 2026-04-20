@@ -14,6 +14,9 @@
     <!-- Popular badge -->
     <color name="popular_badge">#FFF57F17</color>
 
+    <!-- Pin badge -->
+    <color name="pin_badge">#FF6A1B9A</color>
+
     <!-- Source badges -->
     <color name="source_arxiv">#FF1565C0</color>
     <color name="source_pubmed">#FF2E7D32</color>
