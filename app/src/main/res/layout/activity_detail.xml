@@ -349,6 +349,30 @@
             app:layout_constraintTop_toBottomOf="@id/collection_input_layout"
             app:layout_constraintEnd_toEndOf="parent" />
 
+        <!-- Color label section — only visible when item is saved -->
+        <TextView
+            android:id="@+id/color_label_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="@string/color_label_header"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/save_collection_button"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/color_label_chip_group"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/color_label_header"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </ScrollView>

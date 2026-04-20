@@ -76,6 +76,8 @@
     <string name="pin_badge">Pinned</string>
     <string name="pin_action">Pin</string>
     <string name="unpin_action">Unpin</string>
+    <string name="color_label_header">Color Label</string>
+    <string name="color_label_none">None</string>
     <string name="tags_label">Tags</string>
     <string name="tags_hint">e.g. to read, important, thesis</string>
     <string name="save_tags">Save tags</string>

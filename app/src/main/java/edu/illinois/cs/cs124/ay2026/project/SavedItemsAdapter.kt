@@ -77,8 +77,13 @@ class SavedItemsAdapter(
             abstractSnippet.isVisible = item.abstractText.isNotEmpty()
 
             val selected = item.id in selectedIds
-            card.strokeWidth = if (selected) dpToPx(context, 2) else 0
-            card.strokeColor = ContextCompat.getColor(context, R.color.blue_700)
+            val labelColor = colorLabelArgb(ColorLabel.fromName(item.colorLabel))
+            card.strokeWidth = dpToPx(context, if (selected || labelColor != null) 2 else 1)
+            card.strokeColor = when {
+                selected     -> ContextCompat.getColor(context, R.color.blue_700)
+                labelColor != null -> labelColor
+                else         -> ContextCompat.getColor(context, R.color.card_stroke)
+            }
 
             card.contentDescription = buildString {
                 append(item.title)
@@ -95,6 +100,12 @@ class SavedItemsAdapter(
                 if (item.pinned) {
                     append(". ")
                     append(context.getString(R.string.pin_badge))
+                }
+                val cl = ColorLabel.fromName(item.colorLabel)
+                if (cl != ColorLabel.NONE) {
+                    append(". ")
+                    append(cl.name.lowercase().replaceFirstChar { it.uppercase() })
+                    append(" label")
                 }
                 if (selected) {
                     append(". ")

@@ -109,15 +109,18 @@ class DetailActivity : AppCompatActivity() {
         val tagsEditText = findViewById<TextInputEditText>(R.id.tags_edit_text)
         val tagsChipGroup = findViewById<ChipGroup>(R.id.tags_chip_group)
         val collectionEditText = findViewById<TextInputEditText>(R.id.collection_edit_text)
+        val colorLabelGroup = findViewById<ChipGroup>(R.id.color_label_chip_group)
         val savedOnlyViews = listOf<View>(
             findViewById(R.id.note_divider), findViewById(R.id.note_label),
             findViewById(R.id.note_input_layout), findViewById(R.id.save_note_button),
             findViewById(R.id.tags_label), findViewById(R.id.tags_input_layout),
             findViewById(R.id.save_tags_button), tagsChipGroup,
             findViewById(R.id.collection_label), findViewById(R.id.collection_input_layout),
-            findViewById(R.id.save_collection_button)
+            findViewById(R.id.save_collection_button),
+            findViewById(R.id.color_label_header), colorLabelGroup
         )
 
+        setupColorLabelChips(id, colorLabelGroup, dao)
         setupNoteButton(id, noteEditText, dao)
         setupTagsButton(id, tagsEditText, tagsChipGroup, dao)
         setupCollectionButton(id, collectionEditText, dao)
@@ -128,6 +131,7 @@ class DetailActivity : AppCompatActivity() {
             val existingNote = savedItem?.note.orEmpty()
             val existingTags = savedItem?.tags.orEmpty()
             val existingCollection = savedItem?.collection.orEmpty()
+            val existingColorLabel = savedItem?.colorLabel.orEmpty()
             runOnUiThread {
                 updateSaveButton(saveButton, savedState)
                 savedOnlyViews.forEach { it.isVisible = savedState }
@@ -135,6 +139,7 @@ class DetailActivity : AppCompatActivity() {
                 tagsEditText.setText(existingTags)
                 refreshTagChips(tagsChipGroup, parseTags(existingTags))
                 collectionEditText.setText(existingCollection)
+                refreshColorLabelChips(colorLabelGroup, ColorLabel.fromName(existingColorLabel))
                 saveButton.setOnClickListener {
                     val nowSaved = saveButton.tag as? Boolean ?: false
                     hapticConstant(HapticEvent.SAVE, prefs.hapticFeedbackEnabled)
@@ -268,6 +273,45 @@ class DetailActivity : AppCompatActivity() {
                     Toast.makeText(this, R.string.collection_saved, Toast.LENGTH_SHORT).show()
                 }
             }
+        }
+    }
+
+    private fun setupColorLabelChips(
+        id: String,
+        chipGroup: ChipGroup,
+        dao: edu.illinois.cs.cs124.ay2026.project.db.SavedItemDao
+    ) {
+        val labeled = listOf(ColorLabel.NONE, ColorLabel.RED, ColorLabel.YELLOW,
+            ColorLabel.GREEN, ColorLabel.BLUE)
+        chipGroup.removeAllViews()
+        labeled.forEach { label ->
+            chipGroup.addView(Chip(this).apply {
+                text = if (label == ColorLabel.NONE) getString(R.string.color_label_none)
+                       else label.name.lowercase().replaceFirstChar { it.uppercase() }
+                isCheckable = true
+                val argb = colorLabelArgb(label)
+                if (argb != null) chipBackgroundColor =
+                    android.content.res.ColorStateList.valueOf(argb)
+                setOnClickListener {
+                    executor.execute {
+                        dao.updateColorLabel(id, if (label == ColorLabel.NONE) "" else label.name)
+                        runOnUiThread { refreshColorLabelChips(chipGroup, label) }
+                    }
+                }
+            })
+        }
+    }
+
+    private fun refreshColorLabelChips(chipGroup: ChipGroup, current: ColorLabel) {
+        for (i in 0 until chipGroup.childCount) {
+            val chip = chipGroup.getChildAt(i) as? Chip ?: continue
+            val label = when (chip.text.toString().lowercase()) {
+                "none", getString(R.string.color_label_none).lowercase() -> ColorLabel.NONE
+                else -> runCatching {
+                    ColorLabel.valueOf(chip.text.toString().uppercase())
+                }.getOrDefault(ColorLabel.NONE)
+            }
+            chip.isChecked = label == current
         }
     }
 
