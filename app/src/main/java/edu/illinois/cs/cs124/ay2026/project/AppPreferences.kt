@@ -49,6 +49,16 @@ class AppPreferences(context: Context) {
         searchHistory = updated
     }
 
+    /** Removes [query] from history. No-op if not present. */
+    fun removeFromHistory(query: String) {
+        searchHistory = deleteHistoryEntry(searchHistory, query)
+    }
+
+    /** Removes all entries from search history. */
+    fun clearSearchHistory() {
+        searchHistory = clearHistory(searchHistory)
+    }
+
     /** Returns how many times [id] has ever been saved (persists across unsave/re-save). */
     fun getSaveCount(id: String): Int = prefs.getInt("$KEY_SAVE_COUNT_PREFIX$id", 0)
 

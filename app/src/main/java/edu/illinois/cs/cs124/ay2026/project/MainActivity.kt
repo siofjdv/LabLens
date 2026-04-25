@@ -127,6 +127,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(this, SavedItemsActivity::class.java))
                 true
             }
+            R.id.action_search_history -> {
+                startActivity(Intent(this, SearchHistoryActivity::class.java))
+                true
+            }
             R.id.action_settings -> {
                 startActivity(Intent(this, SettingsActivity::class.java))
                 true
