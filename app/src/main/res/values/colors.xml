@@ -14,6 +14,10 @@
     <!-- Popular badge -->
     <color name="popular_badge">#FFF57F17</color>
 
+    <!-- Freshness badges -->
+    <color name="freshness_new">#FF00897B</color>
+    <color name="freshness_recent">#FF558B2F</color>
+
     <!-- Pin badge -->
     <color name="pin_badge">#FF6A1B9A</color>
 

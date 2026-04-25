@@ -44,6 +44,7 @@ class SearchResultsAdapter(
         private val card = itemView as MaterialCardView
         private val sourceBadge: TextView = itemView.findViewById(R.id.source_badge)
         private val popularBadge: TextView = itemView.findViewById(R.id.popular_badge)
+        private val freshnessBadge: TextView = itemView.findViewById(R.id.freshness_badge)
         private val date: TextView = itemView.findViewById(R.id.result_date)
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
@@ -77,6 +78,20 @@ class SearchResultsAdapter(
                 popularBadge.isVisible = true
             } else {
                 popularBadge.isVisible = false
+            }
+
+            val freshness = freshnessLevel(result.publicationDate)
+            val label = freshnessLabel(freshness)
+            if (label != null) {
+                freshnessBadge.text = label
+                val colorRes = if (freshness == FreshnessLevel.NEW) R.color.freshness_new
+                               else R.color.freshness_recent
+                (freshnessBadge.background.mutate() as GradientDrawable).setColor(
+                    ContextCompat.getColor(context, colorRes)
+                )
+                freshnessBadge.isVisible = true
+            } else {
+                freshnessBadge.isVisible = false
             }
 
             date.text = result.publicationDate
