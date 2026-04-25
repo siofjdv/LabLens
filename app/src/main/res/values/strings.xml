@@ -134,4 +134,5 @@
     <string name="cd_switch_pubmed">PubMed</string>
     <string name="cd_switch_materials">Materials Project</string>
     <string name="cd_result_selected">Selected for comparison</string>
+    <string name="preview_open_details">View Full Details</string>
 </resources>

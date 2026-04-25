@@ -327,13 +327,9 @@ class SearchResultsActivity : AppCompatActivity() {
     }
 
     private fun onLongPress(result: SearchResult) {
-        selectedIds = if (result.id in selectedIds) {
-            selectedIds - result.id
-        } else {
-            selectedIds + result.id
-        }
-        currentAdapter?.selectedIds = selectedIds
-        updateCompareBar()
+        val sheet = ResultPreviewBottomSheet.newInstance(result)
+        sheet.onOpenDetails = { openDetail(result) }
+        sheet.show(supportFragmentManager, "result_preview")
     }
 
     private fun updateCompareBar() {
