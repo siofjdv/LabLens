@@ -67,6 +67,16 @@ class AppPreferences(context: Context) {
         prefs.edit().putInt("$KEY_SAVE_COUNT_PREFIX$id", getSaveCount(id) + 1).apply()
     }
 
+    /** Returns how many times the detail screen for [id] has been opened. */
+    fun getOpenCount(id: String): Int = prefs.getInt("$KEY_OPEN_COUNT_PREFIX$id", 0)
+
+    /** Increments the open count for [id] by 1 and returns the new total. */
+    fun incrementOpenCount(id: String): Int {
+        val next = getOpenCount(id) + 1
+        prefs.edit().putInt("$KEY_OPEN_COUNT_PREFIX$id", next).apply()
+        return next
+    }
+
     /** The last 10 items the user opened in the detail screen, most-recent first. */
     var recentlyViewed: List<RecentlyViewedItem>
         get() {
@@ -169,6 +179,7 @@ class AppPreferences(context: Context) {
         private const val KEY_MATERIALS = "source_materials"
         private const val KEY_HISTORY = "search_history"
         private const val KEY_SAVE_COUNT_PREFIX = "save_count_"
+        private const val KEY_OPEN_COUNT_PREFIX = "open_count_"
         private const val KEY_TOTAL_SEARCHES = "total_search_count"
         private const val KEY_RECENTLY_VIEWED = "recently_viewed"
         private const val KEY_QUERY_LOG = "query_log"

@@ -59,6 +59,14 @@ class DetailActivity : AppCompatActivity() {
             RecentlyViewedItem(id, title, authors, abstractText, date, source, url)
         )
 
+        val openCount = appPrefs.incrementOpenCount(id)
+        val viewCountView = findViewById<TextView>(R.id.detail_view_count)
+        val viewCountLabel = formatOpenCount(openCount)
+        if (viewCountLabel != null) {
+            viewCountView.text = viewCountLabel
+            viewCountView.isVisible = true
+        }
+
         val sourceBadge = findViewById<TextView>(R.id.detail_source_badge)
         sourceBadge.text = source
         (sourceBadge.background.mutate() as GradientDrawable)
