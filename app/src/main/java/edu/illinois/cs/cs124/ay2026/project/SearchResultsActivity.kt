@@ -296,8 +296,8 @@ class SearchResultsActivity : AppCompatActivity() {
             recyclerView.isVisible = true
             val saveCounts = filtered.associate { it.id to appPreferences.getSaveCount(it.id) }
             val adapter = SearchResultsAdapter(
-                filtered, ::openDetail, ::onLongPress, query, popularIds(saveCounts),
-                appPreferences.fontSizePreference
+                filtered, ::openDetail, ::onLongPress, ::shareResult, query,
+                popularIds(saveCounts), appPreferences.fontSizePreference
             )
             adapter.selectedIds = selectedIds
             currentAdapter = adapter
@@ -330,6 +330,16 @@ class SearchResultsActivity : AppCompatActivity() {
         val sheet = ResultPreviewBottomSheet.newInstance(result)
         sheet.onOpenDetails = { openDetail(result) }
         sheet.show(supportFragmentManager, "result_preview")
+    }
+
+    private fun shareResult(result: SearchResult) {
+        val payload = buildSharePayload(result)
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, payload.subject)
+            putExtra(Intent.EXTRA_TEXT, payload.text)
+        }
+        startActivity(Intent.createChooser(shareIntent, payload.subject))
     }
 
     private fun updateCompareBar() {

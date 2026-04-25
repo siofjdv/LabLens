@@ -16,6 +16,7 @@ class SearchResultsAdapter(
     private val results: List<SearchResult>,
     private val onResultClick: (SearchResult) -> Unit,
     private val onResultLongClick: (SearchResult) -> Unit = {},
+    private val onShareClick: (SearchResult) -> Unit = {},
     var query: String = "",
     var popularIds: Set<String> = emptySet(),
     var fontSizePreference: FontSizePreference = FontSizePreference.MEDIUM
@@ -35,7 +36,7 @@ class SearchResultsAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) =
         holder.bind(results[position], selectedIds, popularIds, query,
-            fontSizePreference, onResultClick, onResultLongClick)
+            fontSizePreference, onResultClick, onResultLongClick, onShareClick)
 
     override fun getItemCount() = results.size
 
@@ -47,6 +48,7 @@ class SearchResultsAdapter(
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
         private val abstractSnippet: TextView = itemView.findViewById(R.id.result_abstract)
+        private val shareButton: View = itemView.findViewById(R.id.result_share_button)
 
         fun bind(
             result: SearchResult,
@@ -55,7 +57,8 @@ class SearchResultsAdapter(
             query: String,
             fontSizePreference: FontSizePreference,
             onClick: (SearchResult) -> Unit,
-            onLongClick: (SearchResult) -> Unit
+            onLongClick: (SearchResult) -> Unit,
+            onShare: (SearchResult) -> Unit
         ) {
             val context = itemView.context
 
@@ -107,6 +110,9 @@ class SearchResultsAdapter(
                     append(context.getString(R.string.cd_result_selected))
                 }
             }
+
+            shareButton.isVisible = result.url.isNotEmpty()
+            shareButton.setOnClickListener { onShare(result) }
 
             itemView.setOnClickListener { onClick(result) }
             itemView.setOnLongClickListener { onLongClick(result); true }
