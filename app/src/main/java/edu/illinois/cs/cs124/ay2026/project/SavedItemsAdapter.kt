@@ -44,6 +44,7 @@ class SavedItemsAdapter(
         private val title: TextView = itemView.findViewById(R.id.result_title)
         private val authors: TextView = itemView.findViewById(R.id.result_authors)
         private val abstractSnippet: TextView = itemView.findViewById(R.id.result_abstract)
+        private val ratingText: TextView = itemView.findViewById(R.id.result_rating)
 
         fun bind(
             item: SavedItem,
@@ -75,6 +76,10 @@ class SavedItemsAdapter(
 
             abstractSnippet.text = item.abstractText
             abstractSnippet.isVisible = item.abstractText.isNotEmpty()
+
+            val stars = ratingToStars(item.rating)
+            ratingText.text = stars
+            ratingText.isVisible = stars.isNotEmpty()
 
             val selected = item.id in selectedIds
             val labelColor = colorLabelArgb(ColorLabel.fromName(item.colorLabel))

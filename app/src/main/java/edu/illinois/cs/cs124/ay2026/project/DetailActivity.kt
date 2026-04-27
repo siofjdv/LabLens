@@ -109,6 +109,7 @@ class DetailActivity : AppCompatActivity() {
     ) {
         setupSummarizeButton(abstractText)
         setupActionButtons(title, authors, date, source, url)
+        setupStarRating(id)
 
         val saveButton = findViewById<MaterialButton>(R.id.save_button)
         val dao = AppDatabase.getInstance(this).savedItemDao()
@@ -228,6 +229,40 @@ class DetailActivity : AppCompatActivity() {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             clipboard.setPrimaryClip(ClipData.newPlainText("citation", citation))
             Toast.makeText(this, R.string.citation_copied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setupStarRating(id: String) {
+        val dao = AppDatabase.getInstance(this).savedItemDao()
+        val stars = listOf(
+            findViewById<TextView>(R.id.star_1),
+            findViewById<TextView>(R.id.star_2),
+            findViewById<TextView>(R.id.star_3),
+            findViewById<TextView>(R.id.star_4),
+            findViewById<TextView>(R.id.star_5)
+        )
+
+        fun refresh(rating: Int) {
+            stars.forEachIndexed { index, tv ->
+                tv.text = if (index < rating) "★" else "☆"
+            }
+        }
+
+        executor.execute {
+            val existing = dao.getById(id)?.rating ?: 0
+            runOnUiThread { refresh(existing) }
+        }
+
+        stars.forEachIndexed { index, tv ->
+            val value = index + 1
+            tv.setOnClickListener {
+                executor.execute {
+                    val current = dao.getById(id)?.rating ?: 0
+                    val next = if (current == value) 0 else value
+                    if (dao.isSaved(id) > 0) dao.updateRating(id, next)
+                    runOnUiThread { refresh(next) }
+                }
+            }
         }
     }
 

@@ -18,5 +18,7 @@ data class SavedItem(
     val tags: String = "",
     val collection: String = "",
     val pinned: Boolean = false,
-    val colorLabel: String = ""
+    val colorLabel: String = "",
+    val reminderTime: Long = 0L,
+    val rating: Int = 0
 )

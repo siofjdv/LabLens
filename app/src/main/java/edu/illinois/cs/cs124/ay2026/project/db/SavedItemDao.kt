@@ -5,6 +5,9 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 
+// Each function maps to a distinct, single-column database operation; splitting this DAO would
+// add unnecessary indirection without improving clarity.
+@Suppress("TooManyFunctions")
 @Dao
 interface SavedItemDao {
     @Query("SELECT * FROM saved_items ORDER BY dateSaved DESC")
@@ -33,6 +36,12 @@ interface SavedItemDao {
 
     @Query("UPDATE saved_items SET colorLabel = :colorLabel WHERE id = :id")
     fun updateColorLabel(id: String, colorLabel: String)
+
+    @Query("UPDATE saved_items SET reminderTime = :reminderTime WHERE id = :id")
+    fun updateReminderTime(id: String, reminderTime: Long)
+
+    @Query("UPDATE saved_items SET rating = :rating WHERE id = :id")
+    fun updateRating(id: String, rating: Int)
 
     @Query("DELETE FROM saved_items WHERE id = :id")
     fun delete(id: String)
