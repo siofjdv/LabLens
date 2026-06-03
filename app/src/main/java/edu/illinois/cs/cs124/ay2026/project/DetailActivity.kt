@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.view.View
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -179,13 +180,31 @@ class DetailActivity : AppCompatActivity() {
     private fun setupSummarizeButton(abstractText: String) {
         val summarizeButton = findViewById<MaterialButton>(R.id.summarize_button)
         val summaryCard = findViewById<MaterialCardView>(R.id.summary_card)
+        val summaryProgress = findViewById<ProgressBar>(R.id.summary_progress)
         val summaryText = findViewById<TextView>(R.id.summary_text)
         if (abstractText.isBlank()) { summarizeButton.isVisible = false; return }
         summarizeButton.setOnClickListener {
-            val summary = summarizeAbstract(abstractText)
-            summaryText.text = summary
+            summarizeButton.isEnabled = false
             summaryCard.isVisible = true
-            summarizeButton.isVisible = false
+            summaryProgress.isVisible = true
+            executor.execute {
+                try {
+                    val summary = ClaudeApi.summarize(abstractText)
+                    runOnUiThread {
+                        summaryProgress.isVisible = false
+                        summaryText.text = summary
+                        summaryText.isVisible = true
+                        summarizeButton.isVisible = false
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        summaryCard.isVisible = false
+                        summaryProgress.isVisible = false
+                        summarizeButton.isEnabled = true
+                        Toast.makeText(this, "Summarization failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
         }
     }
 

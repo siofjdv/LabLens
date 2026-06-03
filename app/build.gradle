@@ -25,6 +25,8 @@ android {
         }
         buildConfigField "String", "MATERIALS_PROJECT_API_KEY",
                 "\"${localProps.getProperty('materialsProjectApiKey', '')}\""
+        buildConfigField "String", "CLAUDE_API_KEY",
+                "\"${localProps.getProperty('claudeApiKey', '')}\""
     }
 
     buildFeatures {

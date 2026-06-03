@@ -138,12 +138,21 @@
                     android:textColor="?attr/colorPrimary"
                     android:layout_marginBottom="6dp" />
 
+                <ProgressBar
+                    android:id="@+id/summary_progress"
+                    style="?android:attr/progressBarStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/summary_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="15sp"
-                    android:lineSpacingExtra="3dp" />
+                    android:lineSpacingExtra="3dp"
+                    android:visibility="gone" />
 
             </LinearLayout>
 
