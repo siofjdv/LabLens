@@ -62,9 +62,16 @@ class MainActivity : AppCompatActivity() {
                 if (filtered.isNotEmpty()) searchInput.showDropDown()
             }
         })
-        // Tapping a suggestion immediately launches the search
+        // Tapping a suggestion immediately launches the search.
+        // The TextWatcher fires before this listener (AutoCompleteTextView fills the field first),
+        // so the adapter may have been cleared/repopulated and `position` can be stale.
+        // Fall back to the text already in the field when the position is out of bounds.
         searchInput.setOnItemClickListener { _, _, position, _ ->
-            val query = suggestionAdapter.getItem(position) ?: return@setOnItemClickListener
+            val query = if (position < suggestionAdapter.count) {
+                suggestionAdapter.getItem(position)
+            } else {
+                searchInput.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            } ?: return@setOnItemClickListener
             searchInput.setText(query)
             searchInput.setSelection(query.length)
             launchSearch()
